@@ -1,2201 +1,1102 @@
-<selection-tag><!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dokumentasi Sampur</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome untuk Ikon -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Font: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- html2pdf.js untuk Export PDF Langsung -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        primary: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            800: '#1e40af',
-                            900: '#1e3a8a',
-                        },
-                        safety: '#f59e0b',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background:
-                radial-gradient(at 0% 0%, rgba(186, 230, 253, 0.72) 0px, transparent 52%),
-                radial-gradient(at 100% 0%, rgba(224, 242, 254, 0.85) 0px, transparent 52%),
-                radial-gradient(at 100% 100%, rgba(219, 234, 254, 0.8) 0px, transparent 55%),
-                linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #eff6ff 100%);
-            background-attachment: fixed;
-            min-height: 100vh;
-            color: #0f172a;
-        }
-        /* Kustomisasi Scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(241, 245, 249, 0.7);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #94a3b8;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #64748b;
-        }
-        .glass-header {
-            background: linear-gradient(135deg, #0369a1 0%, #0284c7 55%, #1d4ed8 100%);
-            border-bottom: 1px solid rgba(186, 230, 253, 0.35);
-            box-shadow: 0 10px 30px -10px rgba(3, 105, 161, 0.45);
-        }
-        .glass-card {
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(186, 230, 253, 0.85);
-            box-shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.05);
-        }
-        .fade-in {
-            animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px) scale(0.985); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .nav-drop-active {
-            outline: 2px dashed #3b82f6 !important;
-            outline-offset: 2px;
-            background-color: rgba(239, 246, 255, 0.95) !important;
-        }
-        /* Pengaturan Khusus Saat Export / Cetak PDF */
-        @page {
-            size: A4 portrait;
-            margin: 0;
-        }
-        @media print {
-            body.printing-preview > *:not(#pdf-preview-modal) {
-                display: none !important;
-            }
-            body.printing-preview #pdf-preview-modal {
-                position: static !important;
-                display: block !important;
-                background: #ffffff !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                width: 100% !important;
-                height: auto !important;
-                overflow: visible !important;
-            }
-            body.printing-preview #pdf-preview-modal > div {
-                max-width: 100% !important;
-                max-height: none !important;
-                box-shadow: none !important;
-                border-radius: 0 !important;
-                background: #ffffff !important;
-                overflow: visible !important;
-            }
-            body.printing-preview #pdf-preview-modal > div > div:first-child {
-                display: none !important;
-            }
-            body.printing-preview #pdf-preview-content {
-                padding: 0 !important;
-                margin: 0 !important;
-                gap: 0 !important;
-                display: block !important;
-            }
-            body.printing-preview .a4-sheet {
-                box-shadow: none !important;
-                border: none !important;
-                border-radius: 0 !important;
-                margin: 0 !important;
-                width: 210mm !important;
-                height: 296mm !important;
-                page-break-after: always !important;
-                break-after: page !important;
-            }
-            body.printing-preview .a4-sheet:last-child {
-                page-break-after: auto !important;
-                break-after: auto !important;
-            }
-            body {
-                background-color: #ffffff !important;
-            }
-            header, aside, #search-wrapper, #layout-controls, #export-pdf-btn, #toast, #input-modal, #detail-modal, #empty-state {
-                display: none !important;
-            }
-            main {
-                width: 100% !important;
-                max-width: 100% !important;
-                margin: 0 !important;
-                padding: 0 !important;
-            }
-            #results-header {
-                border: none !important;
-                box-shadow: none !important;
-                padding: 0 0 12px 0 !important;
-                margin-bottom: 12px !important;
-                border-bottom: 2px solid #e2e8f0 !important;
-                border-radius: 0 !important;
-            }
-            #documents-grid {
-                display: grid !important;
-                gap: 12px !important;
-            }
-            #documents-grid article {
-                break-inside: avoid;
-                page-break-inside: avoid;
-                box-shadow: none !important;
-                border: 1px solid #cbd5e1 !important;
-            }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0c4a6e" />
+  <title>Dokumentasi Sampur</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c4a6e'/%3E%3Cpath d='M16 40h32v6H16zM32 18c-8.8 0-16 6.7-16 15v5h32v-5c0-8.3-7.2-15-16-15zm-3 3h6v10h-6z' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #f3f6fa;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .drop-active { outline: 2px dashed #0284c7; outline-offset: -2px; background-color: #f0f9ff !important; }
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+      body.printing-preview #app-shell,
+      body.printing-preview #toast-container,
+      body.printing-preview .no-print { display: none !important; }
+      body.printing-preview #pdf-modal {
+        position: static !important; display: block !important; background: #fff !important;
+        padding: 0 !important; margin: 0 !important; width: 100% !important; height: auto !important; overflow: visible !important;
+      }
+      body.printing-preview #pdf-dialog {
+        max-width: none !important; max-height: none !important; border: none !important;
+        box-shadow: none !important; border-radius: 0 !important; background: #fff !important; overflow: visible !important;
+      }
+      body.printing-preview #pdf-scroll { padding: 0 !important; background: #fff !important; overflow: visible !important; }
+      body.printing-preview #pdf-pages { display: block !important; gap: 0 !important; }
+      body.printing-preview .a4-sheet {
+        box-shadow: none !important; border: none !important; border-radius: 0 !important;
+        margin: 0 !important; width: 210mm !important; height: 296.5mm !important;
+        page-break-after: always !important; break-after: page !important;
+      }
+      body.printing-preview .a4-sheet:last-child { page-break-after: auto !important; break-after: auto !important; }
+    }
+  </style>
 </head>
-<body class="text-slate-900 antialiased min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-    <!-- Navbar / Header Utama -->
-    <header class="glass-header text-white sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-                <!-- Logo & Judul -->
-                <div class="flex items-center space-x-3.5 cursor-pointer group transition" onclick="openLoginModal()" title="Klik untuk Login Admin">
-                    <div class="bg-gradient-to-br from-blue-500 to-indigo-600 text-white p-2.5 rounded-2xl shadow-lg shadow-blue-500/30 ring-1 ring-white/20 flex items-center justify-center group-hover:from-blue-400 group-hover:to-indigo-500 group-hover:shadow-blue-400/50 group-hover:scale-105 transition-all duration-200">
-                        <i class="fa-solid fa-helmet-safety text-lg"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none text-white">Dokumentasi Sampur</h1>
-                        <p class="text-xs text-sky-100/90 mt-1 flex flex-wrap items-center gap-1.5">
-                            <span>Dokumentasi Pengawasan &amp; Operasional</span>
-                            <span id="admin-badge" class="hidden bg-emerald-500/90 text-white text-[10px] px-2 py-0.5 rounded-full font-semibold ring-1 ring-emerald-300/40 shadow-sm">Admin</span>
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Tombol Aksi Header: Refresh & Input Dokumentasi -->
-                <div class="flex items-center space-x-2">
-                    <button type="button" id="refresh-sync-btn" onclick="syncFromSheets(true)" title="Sinkronkan data dari Google Sheets" class="bg-white/10 hover:bg-white/20 active:scale-[0.97] text-white text-xs sm:text-sm font-medium px-3 py-2.5 rounded-2xl ring-1 ring-white/20 flex items-center space-x-1.5 transition-all duration-200">
-                        <i id="refresh-sync-icon" class="fa-solid fa-rotate text-xs"></i>
-                        <span class="hidden md:inline">Sinkron</span>
-                    </button>
-                    <button type="button" onclick="openSheetConfigModal()" title="Pengaturan Koneksi Spreadsheet" class="bg-white/10 hover:bg-white/20 active:scale-[0.97] text-white text-xs sm:text-sm font-medium px-3 py-2.5 rounded-2xl ring-1 ring-white/20 flex items-center space-x-1.5 transition-all duration-200">
-                        <i class="fa-solid fa-table text-xs"></i>
-                        <span class="hidden lg:inline">Sheet</span>
-                    </button>
-                    <button onclick="openInputModal()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-[0.97] text-white text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-2xl shadow-lg shadow-blue-600/30 ring-1 ring-white/20 flex items-center space-x-2 transition-all duration-200">
-                        <i class="fa-solid fa-plus text-xs"></i>
-                        <span class="hidden sm:inline">Input Dokumentasi</span>
-                        <span class="sm:hidden">Input</span>
-                    </button>
-                </div>
+  <div id="app-shell" class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-sky-900 border-b border-sky-800 text-white shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between gap-4 h-16">
+          <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="openLoginModal()" title="Klik untuk Login Admin">
+            <div class="w-10 h-10 rounded-xl bg-sky-700 hover:bg-sky-600 flex items-center justify-center shrink-0 transition">
+              <svg id="brand-icon" class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2 18h20v2H2zm4-2v-3a6 6 0 0112 0v3m-6-9v3"/>
+              </svg>
             </div>
+            <div class="min-w-0">
+              <h1 class="text-base font-bold tracking-tight truncate">Dokumentasi Sampur</h1>
+              <div class="hidden sm:flex items-center gap-2 text-[11px] text-sky-200 leading-none mt-1 whitespace-nowrap">
+                <span>Pengawasan &amp; Operasional</span>
+                <span>·</span>
+                <span id="sync-label">Mode Lokal</span>
+                <span id="admin-label" class="hidden text-emerald-200 font-semibold">· Admin</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="sync-btn" onclick="syncFromSheets(true)" class="h-10 px-3 rounded-lg text-xs font-medium text-sky-50 bg-sky-800 hover:bg-sky-700 border border-sky-700 inline-flex items-center gap-1.5 cursor-pointer">
+              <svg id="sync-spin" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M5.64 18.36A9 9 0 0018.36 5.64M18.36 18.36A9 9 0 015.64 5.64"/>
+              </svg>
+              <span class="hidden md:inline">Sinkron</span>
+            </button>
+            <button type="button" onclick="openSheetModal()" class="h-10 px-3 rounded-lg text-xs font-medium text-sky-50 bg-sky-800 hover:bg-sky-700 border border-sky-700 inline-flex items-center gap-1.5 cursor-pointer">
+              <span class="hidden lg:inline">Sheet</span>
+              <span class="lg:hidden">URL</span>
+            </button>
+            <button type="button" onclick="openInputModal()" class="h-10 px-4 rounded-lg text-xs sm:text-sm font-semibold text-sky-950 bg-amber-400 hover:bg-amber-300 inline-flex items-center gap-1.5 cursor-pointer">
+              <span>+</span>
+              <span class="hidden sm:inline">Input Dokumentasi</span>
+              <span class="sm:hidden">Input</span>
+            </button>
+          </div>
         </div>
+      </div>
     </header>
 
     <!-- Konten Utama -->
     <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="flex flex-col lg:flex-row gap-5">
-            
-            <!-- Sidebar Menu Utama -->
-            <aside class="w-full lg:w-64 flex-shrink-0">
-                <div class="glass-card rounded-3xl p-4 sticky top-20">
-                    <nav class="space-y-2.5" id="sidebar-nav">
-                        <div class="pt-1 pb-1 px-2 flex items-center justify-between">
-                            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-widest">Kategori</span>
-                            <button type="button" id="sidebar-edit-cat-btn" onclick="openManageCategoriesModal()" class="hidden text-[11px] font-semibold text-blue-700 hover:text-blue-800 bg-blue-50/90 hover:bg-blue-100 border border-blue-200/80 px-2.5 py-1 rounded-full transition" title="Edit Jenis Dokumentasi (Admin)">
-                                <i class="fa-solid fa-pen-to-square mr-0.5"></i> Edit
-                            </button>
-                        </div>
+      <div class="flex flex-col lg:flex-row gap-5 items-start">
+        <!-- Sidebar Kategori -->
+        <aside class="w-full lg:w-64 shrink-0">
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 lg:sticky lg:top-20">
+            <div class="flex items-center justify-between px-2 pb-3 mb-2 border-b border-slate-100">
+              <h2 class="text-xs font-semibold text-slate-500">Kategori</h2>
+              <button type="button" id="edit-cat-btn" onclick="openManageCatsModal()" class="hidden text-xs font-semibold text-sky-700 hover:text-sky-900 cursor-pointer">Edit</button>
+            </div>
+            <nav id="categories-nav" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5"></nav>
+            <p class="mt-4 pt-3 border-t border-slate-100 px-2 text-xs text-slate-500">Seret foto ke kategori untuk memindahkannya.</p>
+          </div>
+        </aside>
 
-                        <!-- Container Kategori Dinamis -->
-                        <div id="dynamic-categories-nav" class="space-y-1.5"></div>
-                    </nav>
+        <!-- Workspace -->
+        <main class="flex-1 w-full min-w-0 space-y-4">
+          <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-slate-100">
+              <div class="min-w-0">
+                <h2 id="view-title" class="text-xl font-bold text-slate-900 truncate">Safety Talk</h2>
+                <p id="view-subtitle" class="text-xs text-slate-500 mt-0.5"></p>
+              </div>
+              <p id="view-count" class="text-xs font-mono text-slate-500 shrink-0">0 foto ditampilkan</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex items-center gap-0.5 p-1 bg-slate-100 rounded-lg border border-slate-200">
+                  <button type="button" data-cols="2" onclick="setCols(2)" class="col-btn px-3 py-1 rounded-md text-xs font-semibold text-slate-600 cursor-pointer">2</button>
+                  <button type="button" data-cols="3" onclick="setCols(3)" class="col-btn px-3 py-1 rounded-md text-xs font-semibold bg-sky-900 text-white cursor-pointer">3</button>
+                  <button type="button" data-cols="4" onclick="setCols(4)" class="col-btn px-3 py-1 rounded-md text-xs font-semibold text-slate-600 cursor-pointer">4</button>
                 </div>
-            </aside>
+                <button type="button" onclick="openPdfModal()" class="h-9 px-3.5 rounded-lg text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer">Cetak / PDF</button>
+                <select id="month-filter" onchange="renderAll()" class="h-9 px-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 cursor-pointer">
+                  <option value="">Semua Bulan</option>
+                </select>
+              </div>
+              <input id="search-input" type="text" oninput="renderAll()" placeholder="Cari judul, lokasi, pelapor..." class="w-full sm:w-56 h-9 px-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:bg-white" />
+            </div>
+          </section>
 
-            <!-- Area Konten & Daftar Dokumentasi -->
-            <main class="flex-1 min-w-0 space-y-4">
-                <!-- Header Bagian & Pencarian -->
-                <div id="results-header" class="hidden glass-card rounded-3xl p-4 sm:p-5">
-                    <div class="flex flex-col gap-3.5">
-                        <!-- Baris Atas: Judul & Subjudul -->
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200/70">
-                            <div class="min-w-0">
-                                <h2 id="current-view-title" class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-tight truncate">Semua Dokumentasi</h2>
-                                <p id="current-view-subtitle" class="text-xs text-slate-500 mt-0.5 truncate">Menampilkan seluruh arsip laporan.</p>
-                            </div>
-                        </div>
-                        <!-- Baris Bawah: Kontrol Layout, Preview, PDF & Pencarian -->
-                        <div class="flex flex-wrap items-center justify-between gap-2.5">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <!-- Pilihan Layout Jumlah Foto per Baris -->
-                                <div id="layout-controls" class="flex items-center space-x-1 bg-slate-100/90 p-1 rounded-2xl border border-slate-200/80" title="Atur Layout Jumlah Foto sebelum Export PDF">
-                                    <button type="button" data-cols="3" onclick="setGridLayout(3)" class="layout-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25">3</button>
-                                    <button type="button" data-cols="4" onclick="setGridLayout(4)" class="layout-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 hover:bg-white/80">4</button>
-                                </div>
-                                <!-- Tombol Export PDF (Membuka Preview terlebih dahulu) -->
-                                <button type="button" id="export-pdf-btn" onclick="openPdfPreview()" title="Pratinjau A4 sebelum Cetak atau Simpan PDF" class="bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 active:scale-[0.97] text-white text-xs font-semibold px-3.5 py-2 rounded-2xl shadow-md shadow-rose-500/25 flex items-center space-x-1.5 transition-all">
-                                    <i class="fa-solid fa-print"></i>
-                                    <span>Cetak/PDF</span>
-                                </button>
-                                <!-- Filter Bulan -->
-                                <div class="flex items-center space-x-1.5 bg-white/90 border border-slate-200/90 rounded-2xl px-3 py-1.5 shadow-sm focus-within:ring-2 focus-within:ring-blue-500/30 focus-within:border-blue-400 transition">
-                                    <i class="fa-regular fa-calendar text-blue-600 text-xs"></i>
-                                    <select id="month-filter" onchange="renderDocuments()" class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer pr-1">
-                                        <option value="" class="bg-white text-slate-900">Semua Bulan</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <!-- Pencarian -->
-                            <div id="search-wrapper" class="relative w-full sm:w-56">
-                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                                <input type="text" id="search-input" oninput="renderDocuments()" placeholder="Cari foto..." class="w-full pl-9 pr-3.5 py-2 bg-white/90 border border-slate-200/90 rounded-2xl text-xs text-slate-900 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 focus:bg-white transition">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Header Foto Sesuai Bulan (Otomatis) -->
-                <div id="photo-month-header" class="hidden bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 text-white rounded-2xl shadow-lg shadow-blue-600/20 px-4 py-3 flex items-center gap-2.5 ring-1 ring-white/20">
-                    <span class="w-7 h-7 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center flex-shrink-0">
-                        <i class="fa-solid fa-camera-retro text-xs"></i>
-                    </span>
-                    <h3 id="photo-month-header-text" class="text-sm sm:text-base font-bold tracking-tight"></h3>
-                </div>
-
-                <!-- Grid Kartu Dokumentasi -->
-                <div id="documents-grid" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                    <!-- Kartu akan di-render oleh JavaScript -->
-                </div>
-
-                <!-- Empty State (Jika data kosong) -->
-                <div id="empty-state" class="hidden glass-card rounded-3xl border border-dashed border-slate-300/90 p-12 text-center">
-                    <div class="w-16 h-16 bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-blue-100 shadow-sm">
-                        <i class="fa-regular fa-folder-open text-2xl"></i>
-                    </div>
-                    <h3 class="text-base font-bold text-slate-900">Belum ada dokumentasi</h3>
-                    <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">Tidak ada data dokumentasi pada kategori atau pencarian ini. Silakan tambahkan laporan baru.</p>
-                    <button onclick="openInputModal()" class="mt-5 inline-flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-sm font-semibold px-5 py-2.5 rounded-2xl shadow-md shadow-blue-500/25 transition-all">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Input Dokumentasi Baru</span>
-                    </button>
-                </div>
-            </main>
-        </div>
+          <div id="month-banner" class="hidden px-4 py-2.5 rounded-xl bg-sky-900 text-white text-sm font-semibold"></div>
+          <div id="docs-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+          <div id="empty-state" class="hidden bg-white border border-dashed border-slate-300 rounded-2xl p-12 text-center">
+            <h3 class="text-base font-semibold text-slate-900">Belum ada dokumentasi</h3>
+            <p class="text-sm text-slate-500 mt-1">Tidak ada foto pada kategori, bulan, atau pencarian ini.</p>
+            <button type="button" onclick="openInputModal()" class="mt-4 px-4 py-2.5 rounded-lg bg-sky-900 hover:bg-sky-800 text-white text-sm font-semibold cursor-pointer">+ Input Dokumentasi Baru</button>
+          </div>
+        </main>
+      </div>
     </div>
+  </div>
 
-    <!-- Modal Input Dokumentasi -->
-    <div id="input-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
-        <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/70 w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
-            <!-- Header Modal -->
-            <div class="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-slate-50 to-blue-50/70 border-b border-slate-200/70">
-                <div class="flex items-center space-x-3">
-                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/25">
-                        <i class="fa-solid fa-file-circle-plus"></i>
-                    </div>
-                    <h3 class="text-lg font-bold text-slate-900 tracking-tight">Input Dokumentasi</h3>
-                </div>
-                <button onclick="closeInputModal()" class="text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-white/80 transition">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <!-- Form Body -->
-            <form id="doc-form" onsubmit="handleFormSubmit(event)" class="overflow-y-auto p-6 space-y-5">
-                <!-- Kategori Dokumentasi -->
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Kategori Dokumentasi <span class="text-rose-500">*</span></label>
-                    <select id="doc-category" required class="w-full px-4 py-3 bg-slate-50/90 border border-slate-200 rounded-2xl text-sm text-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-500 focus:bg-white transition">
-                        <option value="Safety Talk">Safety Talk</option>
-                        <option value="Pengawasan">Pengawasan</option>
-                        <option value="KTA / TTA">KTA / TTA (Kondisi / Tindakan Tidak Aman)</option>
-                        <option value="Dapur Mess">Dapur Mess</option>
-                    </select>
-                </div>
-
-                <!-- Bulan Dokumentasi -->
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Bulan <span class="text-rose-500">*</span></label>
-                    <input type="month" id="doc-month" required class="w-full px-4 py-3 bg-slate-50/90 border border-slate-200 rounded-2xl text-sm text-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-500 focus:bg-white transition">
-                </div>
-
-                <!-- Unggah Foto Dokumentasi -->
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Foto Dokumentasi (Bisa Pilih Banyak) <span class="text-rose-500">*</span></label>
-                    <div class="mt-1 flex flex-col items-center justify-center px-4 pt-6 pb-7 border-2 border-blue-200/80 border-dashed rounded-2xl hover:border-blue-500 hover:bg-blue-50/30 transition bg-slate-50/60 relative">
-                        <div class="space-y-1.5 text-center" id="upload-prompt">
-                            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-500 flex items-center justify-center mx-auto mb-2">
-                                <i class="fa-regular fa-images text-2xl"></i>
-                            </div>
-                            <div class="flex text-sm text-slate-600 justify-center">
-                                <label for="doc-photo" class="relative cursor-pointer rounded-md font-semibold text-blue-600 hover:text-indigo-600 transition">
-                                    <span>Pilih banyak foto</span>
-                                    <input id="doc-photo" type="file" accept="image/*" multiple class="sr-only" onchange="previewImages(event)">
-                                </label>
-                            </div>
-                            <p class="text-xs text-slate-400">Format PNG, JPG, atau JPEG</p>
-                        </div>
-
-                        <!-- Container Pratinjau Banyak Foto -->
-                        <div id="image-preview-container" class="hidden w-full mt-2">
-                            <div class="flex items-center justify-between mb-2">
-                                <span id="selected-photos-count" class="text-xs font-semibold text-slate-700">0 foto dipilih</span>
-                                <div class="flex items-center space-x-3">
-                                    <label for="doc-photo" class="text-xs font-semibold text-blue-600 hover:text-blue-700 cursor-pointer">+ Tambah lagi</label>
-                                    <button type="button" onclick="removeAllImagePreviews()" class="text-xs font-semibold text-rose-600 hover:text-rose-700">Hapus semua</button>
-                                </div>
-                            </div>
-                            <div id="image-preview-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-56 overflow-y-auto p-1"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Tombol Aksi -->
-                <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
-                    <button type="button" onclick="closeInputModal()" class="px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-2xl transition">Batal</button>
-                    <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 rounded-2xl shadow-md shadow-blue-500/25 flex items-center space-x-2 transition-all">
-                        <i class="fa-solid fa-floppy-disk"></i>
-                        <span>Simpan Dokumentasi</span>
-                    </button>
-                </div>
-            </form>
+  <!-- Modal Input -->
+  <div id="input-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60" onclick="backdropClose(event,'input-modal')">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
+        <h3 class="text-base font-bold">Input Dokumentasi</h3>
+        <button type="button" onclick="closeModal('input-modal')" class="text-slate-400 hover:text-slate-800 px-2 py-1 cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="handleInputSubmit(event)" class="overflow-y-auto p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori *</label>
+            <select id="in-cat" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Bulan *</label>
+            <input id="in-month" type="month" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+          </div>
         </div>
-    </div>
-
-    <!-- Modal Preview PDF (Kertas A4 Portrait) -->
-    <div id="pdf-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
-        <div class="bg-slate-100/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/60 w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden fade-in">
-            <!-- Header Modal Preview -->
-            <div class="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-white to-rose-50/60 border-b border-slate-200/80">
-                <div class="flex items-center space-x-3">
-                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white flex items-center justify-center shadow-md shadow-rose-500/25">
-                        <i class="fa-solid fa-file-pdf"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">Preview Dokumen PDF (A4 Vertikal)</h3>
-                        <p id="pdf-preview-meta" class="text-[11px] text-slate-500">Layout 3 Kolom</p>
-                    </div>
-                </div>
-                <div class="flex items-center space-x-2">
-                    <button type="button" id="preview-download-btn" onclick="downloadFromPreview()" class="bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-2xl shadow-md shadow-rose-500/20 flex items-center space-x-1.5 transition-all">
-                        <i class="fa-solid fa-download"></i>
-                        <span>Simpan PDF</span>
-                    </button>
-                    <button type="button" onclick="printFromPreview()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-2xl shadow-sm flex items-center space-x-1.5 transition">
-                        <i class="fa-solid fa-print"></i>
-                        <span>Cetak</span>
-                    </button>
-                    <button type="button" onclick="closePdfPreview()" class="text-slate-400 hover:text-slate-700 p-2 rounded-xl hover:bg-slate-200/60 transition">
-                        <i class="fa-solid fa-xmark text-lg"></i>
-                    </button>
-                </div>
-            </div>
-            <!-- Area Kertas A4 (Multi-Halaman) -->
-            <div class="flex-1 overflow-auto p-4 sm:p-6 flex flex-col items-center gap-6 bg-slate-200/75">
-                <div id="pdf-preview-content" class="w-full flex flex-col items-center gap-6">
-                    <!-- Lembar-lembar A4 Diisi oleh JS -->
-                </div>
-            </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Judul (opsional)</label>
+            <input id="in-title" type="text" placeholder="Otomatis sesuai kategori & bulan" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi (opsional)</label>
+            <input id="in-loc" type="text" placeholder="Area Sampur" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+          </div>
         </div>
-    </div>
-
-    <!-- Modal Login Sederhana -->
-    <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
-        <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/70 w-full max-w-sm overflow-hidden fade-in">
-            <!-- Header Modal Login -->
-            <div class="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-slate-50 to-amber-50/70 border-b border-slate-200/70">
-                <div class="flex items-center space-x-3">
-                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shadow-md shadow-amber-500/25">
-                        <i class="fa-solid fa-user-shield"></i>
-                    </div>
-                    <h3 class="text-base font-bold text-slate-900">Login Admin</h3>
-                </div>
-                <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-xl hover:bg-white/80 transition">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-
-            <!-- Form Login -->
-            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="p-6 space-y-4">
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Username</label>
-                    <input type="text" id="login-username" required placeholder="admin" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                </div>
-                <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
-                    <input type="password" id="login-password" required placeholder="••••••" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                </div>
-                <p id="login-error" class="hidden text-xs font-semibold text-rose-600">Username atau password salah.</p>
-                <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-amber-500 to-orange-600 text-white text-sm font-semibold rounded-2xl shadow-md transition">Masuk</button>
-            </form>
-            <div id="logged-in-panel" class="hidden p-6 space-y-4 text-center">
-                <p class="text-sm font-semibold text-emerald-700">Anda masuk sebagai Admin.</p>
-                <button type="button" onclick="openManageCategoriesModal()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-2xl transition">Kelola Jenis Dokumentasi</button>
-                <button type="button" onclick="handleLogout()" class="w-full py-2.5 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-sm font-semibold rounded-2xl transition">Logout</button>
-            </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan (opsional)</label>
+          <textarea id="in-desc" rows="2" placeholder="Ringkasan kegiatan..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm resize-none"></textarea>
         </div>
-    </div>
-
-    <!-- Modal Pengaturan Koneksi Spreadsheet -->
-    <div id="sheet-config-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
-        <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/70 w-full max-w-lg overflow-hidden fade-in">
-            <div class="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-slate-50 to-sky-50 border-b border-slate-200/70">
-                <div class="flex items-center space-x-3">
-                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-sky-500/25">
-                        <i class="fa-solid fa-table"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base font-bold text-slate-900">Koneksi Google Spreadsheet</h3>
-                        <p class="text-[11px] text-slate-500">URL Web App Google Apps Script (/exec)</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeSheetConfigModal()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-xl hover:bg-white/80 transition">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Foto Dokumentasi (Bisa Pilih Banyak) *</label>
+          <div class="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-4 text-center">
+            <label class="inline-block text-sm font-semibold text-sky-700 hover:text-sky-900 cursor-pointer">
+              <span>Pilih foto dari perangkat</span>
+              <input id="in-files" type="file" accept="image/*" multiple class="sr-only" onchange="handlePickFiles(event)" />
+            </label>
+            <p class="text-xs text-slate-500 mt-1">PNG, JPG, JPEG (kompresi otomatis)</p>
+            <div id="in-preview-wrap" class="hidden mt-3 text-left">
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span id="in-preview-count" class="font-semibold text-slate-700"></span>
+                <button type="button" onclick="clearPickedFiles()" class="text-rose-600 font-semibold cursor-pointer">Hapus semua</button>
+              </div>
+              <div id="in-preview-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-44 overflow-y-auto"></div>
             </div>
-            <form onsubmit="handleSaveSheetConfig(event)" class="p-6 space-y-4">
-                <div>
-                    <label for="sheet-url-input" class="block text-sm font-semibold text-slate-700 mb-1.5">URL Web App</label>
-                    <input type="url" id="sheet-url-input" required placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-4 py-3 bg-slate-50/90 border border-slate-200 rounded-2xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-500 focus:bg-white transition">
-                </div>
-                <div class="text-xs text-slate-500 bg-sky-50/80 border border-sky-200/70 rounded-2xl p-3 space-y-1">
-                    <p class="font-semibold text-sky-900">Syarat agar terhubung:</p>
-                    <p>1. Jalankan <code class="font-mono">satupdatabase()</code> di Apps Script.</p>
-                    <p>2. Deploy Web App dengan <b>Execute as: Me</b> &amp; <b>Who has access: Anyone</b>.</p>
-                </div>
-                <div class="flex items-center justify-between gap-2 pt-2">
-                    <button type="button" onclick="resetSheetConfig()" class="px-3.5 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-2xl transition">Reset Default</button>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="closeSheetConfigModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-2xl transition">Batal</button>
-                        <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 rounded-2xl shadow-md shadow-sky-500/25 transition-all">Simpan &amp; Tes</button>
-                    </div>
-                </div>
-            </form>
+          </div>
+          <p id="in-error" class="hidden text-xs font-semibold text-rose-600 mt-1.5"></p>
         </div>
-    </div>
-
-    <!-- Modal Kelola Jenis Dokumentasi (Khusus Admin) -->
-    <div id="manage-categories-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/55 backdrop-blur-sm">
-        <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/70 w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden fade-in">
-            <div class="flex items-center justify-between px-5 py-4 bg-gradient-to-r from-slate-50 to-blue-50/70 border-b border-slate-200/70">
-                <div class="flex items-center space-x-3">
-                    <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/25">
-                        <i class="fa-solid fa-tags"></i>
-                    </div>
-                    <h3 class="text-base font-bold text-slate-900">Edit Jenis Dokumentasi</h3>
-                </div>
-                <button type="button" onclick="closeManageCategoriesModal()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-xl hover:bg-white/80 transition">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
-            </div>
-            <div class="p-5 overflow-y-auto space-y-4">
-                <!-- Form Tambah Jenis Baru -->
-                <form onsubmit="handleAddCategory(event)" class="flex items-center gap-2">
-                    <input type="text" id="new-category-name" required placeholder="Nama jenis baru..." class="flex-1 px-4 py-2.5 bg-slate-50/90 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:ring-4 focus:ring-blue-500/15 focus:border-blue-500 focus:bg-white transition">
-                    <button type="submit" class="px-4 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-sm font-semibold rounded-2xl shadow-md shadow-blue-500/25 transition-all whitespace-nowrap">
-                        <i class="fa-solid fa-plus mr-1"></i>Tambah
-                    </button>
-                </form>
-                <!-- Daftar Jenis Dokumentasi -->
-                <div id="manage-categories-list" class="space-y-2"></div>
-            </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('input-modal')" class="px-4 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">Batal</button>
+          <button id="in-submit-btn" type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-sky-900 hover:bg-sky-800 rounded-lg cursor-pointer">Simpan Dokumentasi</button>
         </div>
+      </form>
     </div>
+  </div>
 
-    <!-- Modal Detail Foto & Pindah Kategori -->
-    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
-        <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/60 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden fade-in">
-            <!-- Area Gambar -->
-            <div class="relative bg-slate-950 flex-shrink-0">
-                <img id="detail-img" src="" alt="Detail Dokumentasi" class="w-full max-h-[50vh] object-contain mx-auto">
-                <button type="button" onclick="closeDetailModal()" class="absolute top-3.5 right-3.5 bg-slate-900/70 hover:bg-slate-900 text-white w-9 h-9 rounded-full backdrop-blur-sm flex items-center justify-center transition">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-                <span id="detail-category-badge" class="absolute bottom-4 left-4 text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-md backdrop-blur-sm"></span>
-            </div>
-            <!-- Info & Aksi -->
-            <div class="p-6 overflow-y-auto space-y-4">
-                <div class="flex items-start justify-between gap-3">
-                    <div>
-                        <h3 id="detail-title" class="text-base sm:text-lg font-bold text-slate-900 leading-snug"></h3>
-                        <p class="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                            <span><i class="fa-regular fa-calendar mr-1"></i><span id="detail-date"></span></span>
-                            <span><i class="fa-solid fa-location-dot mr-1"></i><span id="detail-location"></span></span>
-                            <span><i class="fa-regular fa-user mr-1"></i><span id="detail-reporter"></span></span>
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-2 flex-shrink-0">
-                        <button type="button" id="detail-lightbox-btn" onclick="openLightboxFromDetail()" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-semibold rounded-xl transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-magnifying-glass-plus"></i>
-                            <span>Lightbox</span>
-                        </button>
-                        <span id="detail-status-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full"></span>
-                    </div>
-                </div>
-                <p id="detail-description" class="text-sm text-slate-600 leading-relaxed"></p>
-
-                <!-- Pindah ke Kategori Lain -->
-                <div class="pt-3 border-t border-slate-100">
-                    <label for="detail-move-category" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                        <i class="fa-solid fa-arrow-right-arrow-left mr-1 text-blue-600"></i>Pindahkan ke Kategori Lain
-                    </label>
-                    <div class="flex items-center gap-2">
-                        <select id="detail-move-category" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"></select>
-                        <button type="button" id="detail-move-btn" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-sm flex items-center space-x-1.5 transition whitespace-nowrap">
-                            <i class="fa-solid fa-share"></i>
-                            <span>Pindahkan</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Tombol Aksi Bawah -->
-                <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                    <button type="button" id="detail-delete-btn" class="px-4 py-2 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-sm font-semibold rounded-xl transition flex items-center space-x-1.5">
-                        <i class="fa-solid fa-trash"></i>
-                        <span>Hapus</span>
-                    </button>
-                    <button type="button" onclick="closeDetailModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition">Tutup</button>
-                </div>
-            </div>
+  <!-- Modal Detail -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/70" onclick="backdropClose(event,'detail-modal')">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="relative bg-slate-950 flex items-center justify-center min-h-[180px]">
+        <img id="dt-img" src="" alt="Detail" class="w-full max-h-[48vh] object-contain cursor-zoom-in" onclick="openLightboxFromDetail()" />
+        <button type="button" onclick="closeModal('detail-modal')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/75 text-white cursor-pointer">✕</button>
+        <button type="button" onclick="openLightboxFromDetail()" class="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-slate-900/80 text-white text-xs font-medium cursor-pointer">Perbesar</button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4">
+        <div>
+          <h3 id="dt-title" class="text-lg font-bold text-slate-900"></h3>
+          <p id="dt-meta" class="text-xs text-slate-500 mt-1"></p>
         </div>
-    </div>
-
-    <!-- Modal Lightbox Pratinjau Foto -->
-    <div id="lightbox-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-6 bg-slate-950/90 backdrop-blur-md" onclick="handleLightboxBackdropClick(event)">
-        <div class="relative w-full max-w-5xl max-h-[92vh] flex flex-col bg-slate-900/90 border border-sky-300/25 rounded-3xl shadow-2xl overflow-hidden fade-in">
-            <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-sky-950/75 border-b border-sky-200/15 text-white">
-                <div class="min-w-0 pr-3">
-                    <p id="lightbox-title" class="text-sm font-bold truncate">Pratinjau Foto</p>
-                    <p id="lightbox-meta" class="text-[11px] text-sky-200/80 truncate"></p>
-                </div>
-                <div class="flex items-center gap-2 flex-shrink-0">
-                    <button type="button" onclick="toggleLightboxZoom()" id="lightbox-zoom-btn" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 text-sky-100 text-xs font-semibold border border-sky-300/30 transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-expand"></i>
-                        <span id="lightbox-zoom-label">Zoom 1.5x</span>
-                    </button>
-                    <button type="button" onclick="closeLightbox()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-rose-600 text-white flex items-center justify-center transition" title="Tutup Lightbox">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-            </div>
-            <div class="flex-1 overflow-auto flex items-center justify-center p-4 sm:p-6 bg-slate-950/60">
-                <img id="lightbox-img" src="" alt="Lightbox Dokumentasi" class="max-h-[75vh] w-auto max-w-full object-contain rounded-2xl shadow-2xl transition-transform duration-200 select-none">
-            </div>
+        <p id="dt-desc" class="text-sm text-slate-600 leading-relaxed"></p>
+        <div class="pt-4 border-t border-slate-100">
+          <label class="block text-xs font-semibold text-slate-700 mb-2">Pindahkan ke Kategori Lain</label>
+          <div class="flex gap-2">
+            <select id="dt-move-cat" class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm"></select>
+            <button type="button" onclick="moveActiveDoc()" class="px-4 py-2 bg-sky-900 hover:bg-sky-800 text-white text-sm font-semibold rounded-lg cursor-pointer">Pindahkan</button>
+          </div>
         </div>
-    </div>
-
-    <!-- Toast Notifikasi -->
-    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
-        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center space-x-3 text-sm">
-            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
-            <span id="toast-message">Pesan notifikasi</span>
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <div id="dt-del-area"></div>
+          <button type="button" onclick="closeModal('detail-modal')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-sm font-medium rounded-lg cursor-pointer">Tutup</button>
         </div>
+      </div>
     </div>
+  </div>
 
-    <!-- Script Aplikasi -->
-    <script>
-        // Tempel URL Web App hasil deploy Code.gs di sini (kosongkan jika hanya pakai localStorage)
-        const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwErrXiRfP9x9dcm7LER5zvUKx4QRBk72wv_e39DBK18QO6sZKdXfIOJ8veWqDTTiNbaQ/exec';
-        const SCRIPT_URL_STORAGE_KEY = 'dokumentasi_sampur_script_url_v1';
-        let SCRIPT_URL = localStorage.getItem(SCRIPT_URL_STORAGE_KEY) || DEFAULT_SCRIPT_URL;
+  <!-- Modal Lightbox -->
+  <div id="lightbox-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-950/90" onclick="backdropClose(event,'lightbox-modal')">
+    <div class="w-full max-w-5xl max-h-[92vh] flex flex-col bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden">
+      <div class="flex items-center justify-between gap-3 px-5 py-3 border-b border-slate-800 text-white">
+        <div class="min-w-0">
+          <p id="lb-title" class="text-sm font-semibold truncate"></p>
+          <p id="lb-meta" class="text-xs text-slate-400 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="lb-zoom-btn" onclick="toggleLbZoom()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono cursor-pointer">1x</button>
+          <button type="button" onclick="closeModal('lightbox-modal')" class="w-9 h-9 rounded-lg bg-slate-800 hover:bg-rose-600 text-white cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div class="relative flex-1 overflow-auto flex items-center justify-center p-4 bg-slate-950 min-h-[300px]">
+        <button id="lb-prev" type="button" onclick="stepLightbox(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-slate-900/80 border border-slate-700 text-white cursor-pointer">‹</button>
+        <img id="lb-img" src="" alt="Lightbox" onclick="toggleLbZoom()" class="max-h-[74vh] max-w-full object-contain rounded-lg transition-transform duration-150 cursor-zoom-in" />
+        <button id="lb-next" type="button" onclick="stepLightbox(1)" class="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-slate-900/80 border border-slate-700 text-white cursor-pointer">›</button>
+      </div>
+    </div>
+  </div>
 
-        // Firebase Realtime Database (REST API - mendukung CORS penuh & tanpa proxy)
-        const FIREBASE_DB_URL = 'https://du1556pro-default-rtdb.asia-southeast1.firebasedatabase.app';
-        const FIREBASE_DOCS_PATH = '/dokumentasi_sampur/documents';
-        const FIREBASE_CATS_PATH = '/dokumentasi_sampur/categories';
+  <!-- Modal Pratinjau PDF A4 -->
+  <div id="pdf-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-950/70" onclick="backdropClose(event,'pdf-modal')">
+    <div id="pdf-dialog" class="bg-slate-100 border border-slate-200 rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 bg-white border-b border-slate-200">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Pratinjau PDF (A4 Vertikal)</h3>
+          <p id="pdf-meta" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="inline-flex p-1 bg-slate-100 rounded-lg border border-slate-200">
+            <button type="button" data-pcols="2" onclick="setCols(2);renderPdfPages()" class="pcol-btn px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">2</button>
+            <button type="button" data-pcols="3" onclick="setCols(3);renderPdfPages()" class="pcol-btn px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">3</button>
+            <button type="button" data-pcols="4" onclick="setCols(4);renderPdfPages()" class="pcol-btn px-2.5 py-1 rounded text-xs font-semibold cursor-pointer">4</button>
+          </div>
+          <button type="button" onclick="printPdfPreview()" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-slate-800 hover:bg-slate-700 cursor-pointer">Cetak / Simpan PDF</button>
+          <button type="button" onclick="closeModal('pdf-modal')" class="w-9 h-9 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer">✕</button>
+        </div>
+      </div>
+      <div id="pdf-scroll" class="flex-1 overflow-auto p-4 sm:p-6 bg-slate-200">
+        <div id="pdf-pages" class="flex flex-col items-center gap-6"></div>
+      </div>
+    </div>
+  </div>
 
-        function isFirebaseEnabled() {
-            return Boolean(FIREBASE_DB_URL && FIREBASE_DB_URL.startsWith('https://'));
-        }
+  <!-- Modal Login Admin -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60" onclick="backdropClose(event,'login-modal')">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-sm overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+        <h3 class="text-base font-bold">Login Admin</h3>
+        <button type="button" onclick="closeModal('login-modal')" class="text-slate-400 hover:text-slate-800 px-2 cursor-pointer">✕</button>
+      </div>
+      <form id="login-form" onsubmit="handleLogin(event)" class="p-6 space-y-4">
+        <input id="lg-user" type="text" required placeholder="Username (admin)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm" />
+        <input id="lg-pass" type="password" required placeholder="Password" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm" />
+        <p id="lg-err" class="hidden text-xs font-semibold text-rose-600">Username atau password salah.</p>
+        <button type="submit" class="w-full py-2.5 bg-sky-900 hover:bg-sky-800 text-white text-sm font-semibold rounded-lg cursor-pointer">Masuk</button>
+      </form>
+      <div id="logged-panel" class="hidden p-6 space-y-3 text-center">
+        <p class="text-sm font-medium text-emerald-700">Anda masuk sebagai Admin.</p>
+        <button type="button" onclick="closeModal('login-modal');openManageCatsModal()" class="w-full py-2.5 bg-sky-900 hover:bg-sky-800 text-white text-sm font-semibold rounded-lg cursor-pointer">Kelola Jenis Dokumentasi</button>
+        <button type="button" onclick="handleLogout()" class="w-full py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold rounded-lg cursor-pointer">Logout</button>
+      </div>
+    </div>
+  </div>
 
-        function firebaseUrl(path, query = '') {
-            const base = FIREBASE_DB_URL.replace(/\/+$/, '');
-            const cleanPath = path.startsWith('/') ? path : `/${path}`;
-            return `${base}${cleanPath}.json${query ? `?${query}` : ''}`;
-        }
+  <!-- Modal Kelola Kategori -->
+  <div id="manage-cats-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60" onclick="backdropClose(event,'manage-cats-modal')">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-md max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+        <h3 class="text-base font-bold">Edit Jenis Dokumentasi</h3>
+        <button type="button" onclick="closeModal('manage-cats-modal')" class="text-slate-400 hover:text-slate-800 px-2 cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <form onsubmit="handleAddCat(event)" class="flex gap-2">
+          <input id="new-cat-name" type="text" required placeholder="Nama kategori baru..." class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm" />
+          <button type="submit" class="px-4 py-2 bg-sky-900 hover:bg-sky-800 text-white text-sm font-semibold rounded-lg cursor-pointer">Tambah</button>
+        </form>
+        <div id="manage-cats-list" class="space-y-2"></div>
+        <p class="text-[11px] text-slate-500">Saat kategori dihapus, fotonya otomatis dipindahkan ke kategori pertama yang tersisa.</p>
+      </div>
+    </div>
+  </div>
 
-        function getActiveScriptUrl() {
-            return (SCRIPT_URL || '').trim();
-        }
+  <!-- Modal Pengaturan Google Sheet -->
+  <div id="sheet-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60" onclick="backdropClose(event,'sheet-modal')">
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+        <div>
+          <h3 class="text-base font-bold">Koneksi Google Spreadsheet</h3>
+          <p class="text-xs text-slate-500">URL Web App Google Apps Script (/exec)</p>
+        </div>
+        <button type="button" onclick="closeModal('sheet-modal')" class="text-slate-400 hover:text-slate-800 px-2 cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="handleSaveSheet(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">URL Web App</label>
+          <input id="sheet-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-mono" />
+          <p id="sheet-err" class="hidden text-xs font-semibold text-rose-600 mt-1.5"></p>
+        </div>
+        <div class="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1">
+          <p class="font-semibold text-slate-800">Syarat terhubung:</p>
+          <p>1. Jalankan <code class="font-mono">satupdatabase()</code> di Apps Script.</p>
+          <p>2. Deploy Web App: <b>Execute as: Me</b> &amp; <b>Who has access: Anyone</b>.</p>
+          <p>3. Kosongkan URL untuk mode lokal saja.</p>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="resetSheetUrl()" class="px-3 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">Reset Default</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('sheet-modal')" class="px-4 py-2 text-sm bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer">Batal</button>
+            <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-sky-900 hover:bg-sky-800 rounded-lg cursor-pointer">Simpan &amp; Tes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
 
-        function openSheetConfigModal() {
-            const modal = document.getElementById('sheet-config-modal');
-            const input = document.getElementById('sheet-url-input');
-            if (input) input.value = getActiveScriptUrl();
-            if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
+  <!-- Toast -->
+  <div id="toast-container" class="hidden fixed bottom-5 right-5 z-[70] max-w-sm no-print">
+    <div id="toast-box" class="bg-slate-900 text-white px-4 py-3 rounded-xl border border-slate-700 shadow-lg text-sm flex items-center gap-3">
+      <span id="toast-msg"></span>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwErrXiRfP9x9dcm7LER5zvUKx4QRBk72wv_e39DBK18QO6sZKdXfIOJ8veWqDTTiNbaQ/exec';
+    const KEYS = {
+      url: 'dokumentasi_sampur_script_url_v1',
+      docs: 'dokumentasi_sampur_data_v1',
+      cats: 'dokumentasi_sampur_categories_v1',
+      admin: 'sampur_admin_logged_in'
+    };
+    const DEFAULT_CATS = ['Safety Talk', 'Pengawasan', 'KTA / TTA', 'Dapur Mess'];
+    const CAT_DESC = {
+      'Safety Talk': 'Dokumentasi pengarahan keselamatan kerja harian dan briefing tim.',
+      'Pengawasan': 'Laporan inspeksi rutin, monitoring operasional, dan pengawasan lapangan.',
+      'KTA / TTA': 'Catatan temuan Kondisi Tidak Aman (KTA) dan Tindakan Tidak Aman (TTA).',
+      'Dapur Mess': 'Laporan kebersihan, kelayakan pangan, dan inspeksi fasilitas dapur mess.'
+    };
+    const CAT_COLOR = {
+      'Safety Talk': '#d97706',
+      'Pengawasan': '#2563eb',
+      'KTA / TTA': '#dc2626',
+      'Dapur Mess': '#059669'
+    };
+
+    function safeGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+    function safeSet(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }
+    function safeDel(k) { try { localStorage.removeItem(k); } catch {} }
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function makeSampleSvg(label, sub, color) {
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">' +
+        '<rect width="800" height="600" fill="#f8fafc"/>' +
+        '<rect x="32" y="32" width="736" height="536" rx="20" fill="' + color + '" fill-opacity="0.06" stroke="' + color + '" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="10 8"/>' +
+        '<text x="400" y="290" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="700" fill="#0f172a">' + esc(label) + '</text>' +
+        '<text x="400" y="330" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#64748b">' + esc(sub) + '</text>' +
+        '<text x="400" y="370" text-anchor="middle" font-family="monospace" font-size="13" fill="' + color + '">Contoh lokal · Input foto untuk mengganti</text>' +
+        '</svg>';
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_DOCS = [
+      { id: 'sample-1', category: 'Safety Talk', title: 'Safety Talk Pagi Shift 1 - Penggunaan APD', date: '2026-12', location: 'Area Kumpul Utama Sampur', reporter: 'Budi Santoso', status: 'Selesai', description: 'Briefing keselamatan kerja pagi membahas kepatuhan penggunaan helm, sepatu safety, dan rompi reflektif.', photo: makeSampleSvg('Safety Talk', 'Briefing Pagi Shift 1 - Penggunaan APD', '#d97706'), isSample: true },
+      { id: 'sample-2', category: 'Pengawasan', title: 'Inspeksi Rutin Jalur Hauling & Rambu', date: '2026-12', location: 'Jalur Hauling KM 02', reporter: 'Andi Wijaya', status: 'Selesai', description: 'Pengawasan kondisi jalan tambang pasca hujan. Drainase berfungsi baik dan rambu batas kecepatan jelas.', photo: makeSampleSvg('Pengawasan', 'Inspeksi Rutin Jalur Hauling & Rambu', '#2563eb'), isSample: true },
+      { id: 'sample-3', category: 'KTA / TTA', title: 'Temuan Kabel Listrik Terkelupas di Workshop', date: '2026-12', location: 'Workshop Mekanik', reporter: 'Rizal Pratama', status: 'Proses', description: 'Ditemukan Kondisi Tidak Aman (KTA) berupa isolasi kabel rol terkelupas.', photo: makeSampleSvg('KTA / TTA', 'Temuan Kabel Listrik Terkelupas', '#dc2626'), isSample: true },
+      { id: 'sample-4', category: 'Dapur Mess', title: 'Inspeksi Kebersihan & Higienitas Dapur Mess', date: '2026-12', location: 'Dapur Mess Karyawan', reporter: 'Siti Aminah', status: 'Selesai', description: 'Pengecekan kebersihan peralatan masak, penyimpanan bahan makanan, serta APAR.', photo: makeSampleSvg('Dapur Mess', 'Inspeksi Kebersihan & Higienitas Dapur', '#059669'), isSample: true }
+    ];
+
+    function normalizeMonth(raw) {
+      if (raw == null) return '';
+      const s = String(raw).trim();
+      if (!s) return '';
+      const dOnly = s.match(/^(\d{4})-(\d{1,2})(?:-\d{1,2})?$/);
+      if (dOnly) {
+        const m = Number(dOnly[2]);
+        if (m >= 1 && m <= 12) return dOnly[1] + '-' + String(m).padStart(2, '0');
+      }
+      if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      }
+      const dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (dmy) {
+        const m = Number(dmy[2]);
+        if (m >= 1 && m <= 12) return dmy[3] + '-' + String(m).padStart(2, '0');
+      }
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      return s;
+    }
+
+    function normalizePhotoUrl(raw) {
+      const u = String(raw || '').trim();
+      if (!u) return '';
+      if (u.startsWith('data:') || u.startsWith('blob:')) return u;
+      const fm = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (fm && fm[1]) return 'https://drive.google.com/thumbnail?id=' + fm[1] + '&sz=w1200';
+      const qm = u.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/);
+      if (qm && qm[1] && !u.includes('drive.google.com/thumbnail?')) return 'https://drive.google.com/thumbnail?id=' + qm[1] + '&sz=w1200';
+      if (u.startsWith('https://') || u.startsWith('http://') || u.startsWith('/')) return u;
+      return '';
+    }
+
+    function validateScriptUrl(url) {
+      const t = String(url || '').trim();
+      if (!t) return null;
+      try {
+        const p = new URL(t);
+        if (p.protocol !== 'https:') return 'URL harus diawali https://';
+      } catch { return 'Format URL tidak valid.'; }
+      if (t.includes('docs.google.com/spreadsheets')) return 'Ini link Spreadsheet, bukan URL Web App (/exec).';
+      if (t.includes('script.google.com') && t.includes('/edit')) return 'Ini link editor (/edit). Deploy Web App lalu salin URL /exec.';
+      return null;
+    }
+
+    function formatMonthIndo(str) {
+      if (!str) return '-';
+      const norm = normalizeMonth(str);
+      if (/^\d{4}-\d{2}$/.test(norm)) {
+        const d = new Date(norm + '-01T00:00:00');
+        if (!isNaN(d.getTime())) return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      }
+      return str;
+    }
+
+    function currentMonthValue() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+
+    function normalizeDoc(raw, idx = 0) {
+      const item = raw && typeof raw === 'object' ? raw : {};
+      const cat = String(item.category || 'Safety Talk').trim() || 'Safety Talk';
+      return {
+        id: String(item.id || 'doc-' + Date.now() + '-' + idx),
+        category: cat,
+        title: String(item.title || 'Dokumentasi ' + cat).trim(),
+        date: normalizeMonth(item.date),
+        location: String(item.location || '-').trim() || '-',
+        reporter: String(item.reporter || '-').trim() || '-',
+        status: String(item.status || 'Selesai').trim() || 'Selesai',
+        description: String(item.description || '').trim(),
+        photo: normalizePhotoUrl(item.photo),
+        isSample: Boolean(item.isSample)
+      };
+    }
+
+    function formatBytes(b) {
+      if (!b) return '0 KB';
+      return b < 1048576 ? Math.round(b / 1024) + ' KB' : (b / 1048576).toFixed(2) + ' MB';
+    }
+
+    function estBytes(url) {
+      if (!url || !url.includes(',')) return 0;
+      return Math.round(url.split(',')[1].length * 0.75);
+    }
+
+    function compressFile(file) {
+      return new Promise((resolve) => {
+        if (!file.type.startsWith('image/')) return resolve(null);
+        const r = new FileReader();
+        r.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            const ctx = c.getContext('2d');
+            let maxDim = 1280, q = 0.78, out = e.target.result;
+            for (let i = 0; i < 8; i++) {
+              const s = Math.max(img.width, img.height) > maxDim ? maxDim / Math.max(img.width, img.height) : 1;
+              c.width = Math.max(1, Math.round(img.width * s));
+              c.height = Math.max(1, Math.round(img.height * s));
+              ctx.fillStyle = '#fff';
+              ctx.fillRect(0, 0, c.width, c.height);
+              ctx.drawImage(img, 0, 0, c.width, c.height);
+              out = c.toDataURL('image/jpeg', q);
+              if (estBytes(out) <= 420 * 1024) break;
+              if (q > 0.45) q -= 0.1; else maxDim = Math.max(480, Math.round(maxDim * 0.8));
             }
+            resolve({ dataUrl: out, orig: file.size || 0, comp: estBytes(out) });
+          };
+          img.onerror = () => resolve({ dataUrl: e.target.result, orig: file.size || 0, comp: estBytes(e.target.result) });
+          img.src = e.target.result;
+        };
+        r.onerror = () => resolve(null);
+        r.readAsDataURL(file);
+      });
+    }
+
+    // State
+    let scriptUrl = safeGet(KEYS.url) !== null ? safeGet(KEYS.url) : DEFAULT_SCRIPT_URL;
+    let categories = (() => {
+      try { const p = JSON.parse(safeGet(KEYS.cats) || 'null'); return Array.isArray(p) && p.length ? p : [...DEFAULT_CATS]; } catch { return [...DEFAULT_CATS]; }
+    })();
+    let documents = (() => {
+      try { const p = JSON.parse(safeGet(KEYS.docs) || 'null'); return Array.isArray(p) ? p.map(normalizeDoc) : [...DEFAULT_DOCS]; } catch { return [...DEFAULT_DOCS]; }
+    })();
+    let currentCategory = categories[0];
+    let gridCols = 3;
+    let isAdmin = safeGet(KEYS.admin) === 'true';
+    let pickedPhotos = [];
+    let draggedId = null;
+    let activeDocId = null;
+    let lbIndex = -1;
+    let lbZoom = 1;
+    let toastTimer = null;
+
+    function saveCats() { safeSet(KEYS.cats, JSON.stringify(categories)); }
+    function saveDocs() {
+      if (!safeSet(KEYS.docs, JSON.stringify(documents))) {
+        showToast('Penyimpanan browser penuh. Hapus beberapa foto lama.', 'error');
+      }
+    }
+
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toast-container');
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      box.classList.remove('hidden');
+      document.getElementById('toast-box').className =
+        'px-4 py-3 rounded-xl border shadow-lg text-sm flex items-center gap-3 text-white ' +
+        (type === 'error' ? 'bg-rose-900 border-rose-700' : type === 'info' ? 'bg-sky-950 border-sky-800' : 'bg-slate-900 border-slate-700');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3400);
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+    }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+    function backdropClose(e, id) { if (e.target && e.target.id === id) closeModal(id); }
+
+    function getFiltered() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const mf = document.getElementById('month-filter').value || '';
+      return documents.filter(d => {
+        if (!d.photo || d.category !== currentCategory) return false;
+        if (mf && normalizeMonth(d.date) !== mf) return false;
+        if (!q) return true;
+        return (d.title + ' ' + d.location + ' ' + d.reporter + ' ' + d.description).toLowerCase().includes(q);
+      });
+    }
+
+    function setCols(c) {
+      gridCols = c;
+      document.querySelectorAll('.col-btn').forEach(b => {
+        const active = Number(b.dataset.cols) === c;
+        b.className = 'col-btn px-3 py-1 rounded-md text-xs font-semibold cursor-pointer ' + (active ? 'bg-sky-900 text-white' : 'text-slate-600');
+      });
+      document.querySelectorAll('.pcol-btn').forEach(b => {
+        const active = Number(b.dataset.pcols) === c;
+        b.className = 'pcol-btn px-2.5 py-1 rounded text-xs font-semibold cursor-pointer ' + (active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600');
+      });
+      renderGrid();
+    }
+
+    function renderAll() {
+      document.getElementById('admin-label').classList.toggle('hidden', !isAdmin);
+      document.getElementById('edit-cat-btn').classList.toggle('hidden', !isAdmin);
+
+      // Categories sidebar
+      const nav = document.getElementById('categories-nav');
+      nav.innerHTML = '';
+      categories.forEach(cat => {
+        const count = documents.filter(d => d.category === cat && d.photo).length;
+        const active = cat === currentCategory;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer ' +
+          (active ? 'bg-sky-900 text-white' : 'text-slate-700 hover:bg-slate-100');
+        const dotColor = CAT_COLOR[cat] || '#475569';
+        btn.innerHTML =
+          '<span class="flex items-center gap-2 min-w-0">' +
+            '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + (active ? '#fbbf24' : dotColor) + '"></span>' +
+            '<span class="truncate">' + esc(cat) + '</span>' +
+          '</span>' +
+          '<span class="font-mono text-xs ' + (active ? 'text-sky-200' : 'text-slate-400') + '">' + count + '</span>';
+        btn.onclick = () => { currentCategory = cat; renderAll(); };
+        btn.ondragover = (e) => { e.preventDefault(); btn.classList.add('drop-active'); };
+        btn.ondragleave = () => btn.classList.remove('drop-active');
+        btn.ondrop = (e) => {
+          e.preventDefault();
+          btn.classList.remove('drop-active');
+          const id = e.dataTransfer.getData('text/plain') || draggedId;
+          if (id) moveDocCategory(id, cat);
+        };
+        nav.appendChild(btn);
+      });
+
+      // Month options
+      const mf = document.getElementById('month-filter');
+      const prevM = mf.value;
+      const months = Array.from(new Set(documents.map(d => normalizeMonth(d.date)).filter(m => /^\d{4}-\d{2}$/.test(m)))).sort((a, b) => b.localeCompare(a));
+      mf.innerHTML = '<option value="">Semua Bulan</option>' + months.map(m => '<option value="' + esc(m) + '">' + esc(formatMonthIndo(m)) + '</option>').join('');
+      if (months.includes(prevM)) mf.value = prevM;
+
+      // Input category select
+      const inCat = document.getElementById('in-cat');
+      if (inCat) inCat.innerHTML = categories.map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join('');
+
+      document.getElementById('view-title').textContent = currentCategory;
+      document.getElementById('view-subtitle').textContent = CAT_DESC[currentCategory] || '';
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const list = getFiltered();
+      document.getElementById('view-count').textContent = list.length + ' foto ditampilkan';
+      const banner = document.getElementById('month-banner');
+      const grid = document.getElementById('docs-grid');
+      const empty = document.getElementById('empty-state');
+
+      grid.className = 'grid gap-3 ' + (gridCols === 2 ? 'grid-cols-1 sm:grid-cols-2' : gridCols === 4 ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3');
+
+      if (!list.length) {
+        banner.classList.add('hidden');
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      const mf = document.getElementById('month-filter').value;
+      const mKey = mf || normalizeMonth(list[0].date);
+      banner.textContent = mKey ? ('Dokumentasi ' + currentCategory + ' Bulan ' + formatMonthIndo(mKey)) : ('Dokumentasi ' + currentCategory);
+      banner.classList.remove('hidden');
+
+      grid.innerHTML = '';
+      list.forEach(doc => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.draggable = true;
+        card.className = 'group relative bg-white border border-slate-200 hover:border-sky-400 rounded-xl overflow-hidden text-left cursor-grab active:cursor-grabbing';
+        card.innerHTML =
+          '<div class="relative aspect-[4/3] bg-slate-50 flex items-center justify-center overflow-hidden pointer-events-none">' +
+            '<img src="' + esc(doc.photo) + '" alt="' + esc(doc.title) + '" referrerpolicy="no-referrer" loading="lazy" class="max-w-full max-h-full object-contain group-hover:scale-[1.03] transition" />' +
+            '<div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-slate-950/80 via-slate-950/40 to-transparent opacity-0 group-hover:opacity-100 transition">' +
+              '<p class="text-xs font-semibold text-white truncate">' + esc(doc.title) + '</p>' +
+              '<p class="text-[11px] text-slate-200 truncate">' + esc(formatMonthIndo(doc.date)) + (doc.location && doc.location !== '-' ? ' · ' + esc(doc.location) : '') + '</p>' +
+            '</div>' +
+          '</div>';
+        card.onclick = () => openDetailModal(doc.id);
+        card.ondragstart = (e) => { draggedId = doc.id; e.dataTransfer.setData('text/plain', doc.id); card.classList.add('opacity-40'); };
+        card.ondragend = () => { draggedId = null; card.classList.remove('opacity-40'); };
+        card.ondragover = (e) => { e.preventDefault(); card.classList.add('ring-2', 'ring-sky-500'); };
+        card.ondragleave = () => card.classList.remove('ring-2', 'ring-sky-500');
+        card.ondrop = (e) => {
+          e.preventDefault(); e.stopPropagation();
+          card.classList.remove('ring-2', 'ring-sky-500');
+          const src = e.dataTransfer.getData('text/plain') || draggedId;
+          if (!src || src === doc.id) return;
+          const fi = documents.findIndex(x => x.id === src);
+          const ti = documents.findIndex(x => x.id === doc.id);
+          if (fi === -1 || ti === -1) return;
+          const [moved] = documents.splice(fi, 1);
+          documents.splice(ti, 0, moved);
+          saveDocs(); renderGrid(); showToast('Posisi foto diperbarui.');
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    // Google Sheets API
+    function setSyncText(txt, cls) {
+      const el = document.getElementById('sync-label');
+      el.textContent = txt;
+      el.className = cls || '';
+    }
+
+    async function syncFromSheets(feedback) {
+      const url = (scriptUrl || '').trim();
+      if (!url) {
+        setSyncText('Mode Lokal', '');
+        if (feedback) showToast('URL Sheet kosong. Aplikasi berjalan di Mode Lokal.', 'info');
+        return;
+      }
+      const errUrl = validateScriptUrl(url);
+      if (errUrl) {
+        setSyncText('Mode Lokal', 'text-amber-200');
+        if (feedback) showToast(errUrl, 'error');
+        return;
+      }
+      const spin = document.getElementById('sync-spin');
+      spin.classList.add('animate-spin');
+      setSyncText('Sinkronisasi...', 'text-amber-200');
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(url + sep + 'action=list&t=' + Date.now(), { method: 'GET', redirect: 'follow' });
+        const text = await res.text();
+        if (text.trimStart().startsWith('<')) throw new Error('Akses Web App belum publik. Deploy ulang dengan Who has access: Anyone.');
+        const json = JSON.parse(text);
+        if (json.status !== 'success' || !Array.isArray(json.data)) throw new Error(json.message || 'Format respons tidak valid.');
+        const remote = json.data.map(normalizeDoc).filter(d => d.id);
+        if (remote.length > 0) {
+          const remoteIds = new Set(remote.map(d => d.id));
+          const unsynced = documents.filter(d => !d.isSample && d.status === 'Tersimpan Lokal' && !remoteIds.has(d.id));
+          documents = [...unsynced, ...remote];
+          remote.forEach(d => { if (d.category && !categories.includes(d.category)) categories.push(d.category); });
+          saveCats();
+        } else {
+          documents = documents.filter(d => d.isSample || d.status === 'Tersimpan Lokal');
         }
-
-        function closeSheetConfigModal() {
-            const modal = document.getElementById('sheet-config-modal');
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-        }
-
-        async function handleSaveSheetConfig(event) {
-            event.preventDefault();
-            const input = document.getElementById('sheet-url-input');
-            const nextUrl = input ? input.value.trim() : '';
-            SCRIPT_URL = nextUrl;
-            if (nextUrl) {
-                localStorage.setItem(SCRIPT_URL_STORAGE_KEY, nextUrl);
-            } else {
-                localStorage.removeItem(SCRIPT_URL_STORAGE_KEY);
-            }
-            closeSheetConfigModal();
-            await syncFromSheets(true);
-        }
-
-        async function resetSheetConfig() {
-            SCRIPT_URL = DEFAULT_SCRIPT_URL;
-            localStorage.removeItem(SCRIPT_URL_STORAGE_KEY);
-            const input = document.getElementById('sheet-url-input');
-            if (input) input.value = DEFAULT_SCRIPT_URL;
-            closeSheetConfigModal();
-            await syncFromSheets(true);
-        }
-
-        // Data awal (contoh) jika localStorage masih kosong
-        const defaultDocuments = [
-            {
-                id: 'doc-1',
-                category: 'Safety Talk',
-                title: 'Safety Talk Pagi Shift 1 - Penggunaan APD',
-                date: '2026-12-21',
-                location: 'Area Kumpul Utama Sampur',
-                reporter: 'Budi Santoso',
-                status: 'Selesai',
-                description: 'Briefing keselamatan kerja pagi membahas pentingnya kepatuhan penggunaan helm, sepatu safety, dan rompi reflektif di area operasional.',
-                photo: 'https://placehold.co/800x500/f59e0b/ffffff?text=Safety+Talk+Sampur'
-            },
-            {
-                id: 'doc-2',
-                category: 'Pengawasan',
-                title: 'Inspeksi Rutin Jalur Hauling & Rambu',
-                date: '2026-12-20',
-                location: 'Jalur Hauling KM 02',
-                reporter: 'Andi Wijaya',
-                status: 'Selesai',
-                description: 'Pengawasan kondisi jalan tambang pasca hujan. Drainase berfungsi baik dan rambu batas kecepatan terlihat jelas.',
-                photo: 'https://placehold.co/800x500/2563eb/ffffff?text=Pengawasan+Lapangan'
-            },
-            {
-                id: 'doc-3',
-                category: 'KTA / TTA',
-                title: 'Temuan Kabel Listrik Terkelupas di Workshop',
-                date: '2026-12-19',
-                location: 'Workshop Mekanik',
-                reporter: 'Rizal Pratama',
-                status: 'Proses',
-                description: 'Ditemukan Kondisi Tidak Aman (KTA) berupa isolasi kabel rol yang terkelupas. Area sudah diberi barikade sementara dan menunggu teknisi listrik.',
-                photo: 'https://placehold.co/800x500/e11d48/ffffff?text=Temuan+KTA+%2F+TTA'
-            },
-            {
-                id: 'doc-4',
-                category: 'Dapur Mess',
-                title: 'Inspeksi Kebersihan & Higienitas Dapur Mess',
-                date: '2026-12-18',
-                location: 'Dapur Mess Karyawan',
-                reporter: 'Siti Aminah',
-                status: 'Selesai',
-                description: 'Pengecekan kebersihan peralatan masak, penyimpanan bahan makanan basah/kering, serta ketersediaan tabung APAR di area dapur.',
-                photo: 'https://placehold.co/800x500/059669/ffffff?text=Dapur+Mess+Sampur'
-            }
-        ];
-
-        const STORAGE_KEY = 'dokumentasi_sampur_data_v1';
-        const CATEGORIES_KEY = 'dokumentasi_sampur_categories_v1';
-        const defaultCategories = ['Safety Talk', 'Pengawasan', 'KTA / TTA', 'Dapur Mess'];
-        let categories = [];
-        let documents = [];
-        let currentCategory = null;
-        let currentGridCols = 3;
-        let uploadedImages = [];
-        let isAdminLoggedIn = localStorage.getItem('sampur_admin_logged_in') === 'true';
-
-        function loadCategories() {
-            const saved = localStorage.getItem(CATEGORIES_KEY);
-            if (saved) {
-                try {
-                    const parsed = JSON.parse(saved);
-                    categories = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...defaultCategories];
-                } catch (e) {
-                    categories = [...defaultCategories];
-                }
-            } else {
-                categories = [...defaultCategories];
-            }
-        }
-
-        // Muat data dari localStorage dulu agar instan, lalu sinkronisasi dari SCRIPT_URL (doGet)
-        function normalizeDocRecord(raw, idx = 0) {
-            const item = raw && typeof raw === 'object' ? raw : {};
-            const dateVal = item.date !== undefined && item.date !== null ? String(item.date).trim() : '';
-            const normalizedDate = dateVal.length >= 7 ? dateVal.slice(0, 7) : dateVal;
-            return {
-                id: String(item.id || `doc-remote-${Date.now()}-${idx}`),
-                category: String(item.category || 'Safety Talk').trim() || 'Safety Talk',
-                title: String(item.title || 'Dokumentasi Sampur').trim(),
-                date: normalizedDate,
-                location: String(item.location || '-').trim() || '-',
-                reporter: String(item.reporter || '-').trim() || '-',
-                status: String(item.status || 'Selesai').trim() || 'Selesai',
-                description: String(item.description || '').trim(),
-                photo: String(item.photo || '').trim()
-            };
-        }
-
-        function setSyncBadge(text, tone = 'local') {
-            const badge = document.getElementById('sync-status-badge');
-            if (!badge) return;
-            badge.textContent = text;
-            if (tone === 'online') {
-                badge.className = 'bg-emerald-500/20 text-emerald-200 text-[10px] px-2 py-0.5 rounded-full font-semibold ring-1 ring-emerald-300/40';
-            } else if (tone === 'syncing') {
-                badge.className = 'bg-amber-500/20 text-amber-200 text-[10px] px-2 py-0.5 rounded-full font-semibold ring-1 ring-amber-300/40';
-            } else {
-                badge.className = 'bg-white/15 text-blue-100 text-[10px] px-2 py-0.5 rounded-full font-semibold ring-1 ring-white/20';
-            }
-        }
-
-        async function loadDocuments() {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            let hasCache = false;
-            if (saved) {
-                try {
-                    const parsed = JSON.parse(saved);
-                    if (Array.isArray(parsed)) {
-                        documents = parsed.map((d, i) => normalizeDocRecord(d, i));
-                        hasCache = true;
-                    }
-                } catch (e) {
-                    documents = [];
-                }
-            }
-
-            if (!hasCache) {
-                documents = [...defaultDocuments];
-                saveDocuments();
-            }
-        }
-
-        async function syncFromSheets(showFeedback = false) {
-            const iconEl = document.getElementById('refresh-sync-icon');
-            const btnEl = document.getElementById('refresh-sync-btn');
-            if (iconEl) iconEl.classList.add('fa-spin');
-            if (btnEl) btnEl.disabled = true;
-            setSyncBadge('Sinkronisasi...', 'syncing');
-
-            try {
-                // Prioritas 1: Firebase Realtime Database
-                if (isFirebaseEnabled()) {
-                    const [docsRes, catsRes] = await Promise.all([
-                        fetch(firebaseUrl(FIREBASE_DOCS_PATH)),
-                        fetch(firebaseUrl(FIREBASE_CATS_PATH))
-                    ]);
-
-                    if (!docsRes.ok) {
-                        throw new Error(`Firebase RTDB HTTP ${docsRes.status}. Periksa Rules Read/Write.`);
-                    }
-
-                    const rawDocs = await docsRes.json();
-                    const rawCats = catsRes.ok ? await catsRes.json() : null;
-
-                    let list = [];
-                    if (Array.isArray(rawDocs)) {
-                        list = rawDocs.filter(Boolean).map((item, idx) => normalizeDocRecord(item, idx));
-                    } else if (rawDocs && typeof rawDocs === 'object') {
-                        list = Object.entries(rawDocs).map(([key, item], idx) => {
-                            const rec = normalizeDocRecord(item, idx);
-                            rec.id = String((item && item.id) || key);
-                            return rec;
-                        });
-                    }
-
-                    list.sort((a, b) => String(b.id).localeCompare(String(a.id)));
-                    documents = list;
-
-                    if (Array.isArray(rawCats) && rawCats.length > 0) {
-                        categories = rawCats.filter(Boolean).map(c => String(c));
-                        saveCategories();
-                    } else if (rawCats && typeof rawCats === 'object') {
-                        const catVals = Object.values(rawCats).filter(Boolean).map(c => String(c));
-                        if (catVals.length > 0) {
-                            categories = catVals;
-                            saveCategories();
-                        }
-                    }
-
-                    let categoryUpdated = false;
-                    documents.forEach(doc => {
-                        if (doc.category && !categories.includes(doc.category)) {
-                            categories.push(doc.category);
-                            categoryUpdated = true;
-                        }
-                    });
-                    if (categoryUpdated) saveCategories();
-
-                    saveDocuments();
-                    updateCounts();
-                    if (currentCategory) renderDocuments();
-                    setSyncBadge('Terhubung Firebase', 'online');
-                    if (showFeedback) {
-                        showToast(`Sinkronisasi Firebase selesai (${documents.length} data).`, 'success');
-                    }
-                    return;
-                }
-
-                // Fallback: Google Apps Script Web App
-                const activeUrl = getActiveScriptUrl();
-                if (!activeUrl) {
-                    setSyncBadge('Belum Terhubung', 'local');
-                    if (showFeedback) showToast('Database belum diatur.', 'info');
-                    return;
-                }
-
-                const separator = activeUrl.includes('?') ? '&' : '?';
-                const res = await fetch(`${activeUrl}${separator}action=list&t=${Date.now()}`, {
-                    method: 'GET',
-                    redirect: 'follow'
-                });
-
-                if (!res.ok) {
-                    throw new Error(`HTTP ${res.status}: Pastikan Web App di-deploy dengan akses Anyone.`);
-                }
-
-                const text = await res.text();
-                let json = null;
-                try {
-                    json = JSON.parse(text);
-                } catch (parseErr) {
-                    throw new Error('Server tidak mengembalikan JSON. Pastikan Code.gs terbaru sudah di-deploy sebagai New version.');
-                }
-
-                if (json && json.status === 'success' && Array.isArray(json.data)) {
-                    const normalized = json.data
-                        .map((item, idx) => normalizeDocRecord(item, idx))
-                        .filter(item => Boolean(item.id));
-
-                    if (normalized.length > 0) {
-                        documents = normalized;
-                    } else if (documents.length === 0) {
-                        documents = [...defaultDocuments];
-                    }
-
-                    let categoryUpdated = false;
-                    documents.forEach(doc => {
-                        if (doc.category && !categories.includes(doc.category)) {
-                            categories.push(doc.category);
-                            categoryUpdated = true;
-                        }
-                    });
-                    if (categoryUpdated) saveCategories();
-
-                    saveDocuments();
-                    updateCounts();
-                    if (currentCategory) renderDocuments();
-                    setSyncBadge('Terhubung Sheets', 'online');
-                    if (showFeedback) {
-                        showToast(`Sinkronisasi selesai (${normalized.length} data dari Sheets).`, 'success');
-                    }
-                } else {
-                    throw new Error(json && json.message ? json.message : 'Format data doGet tidak valid.');
-                }
-            } catch (err) {
-                console.warn('Gagal sinkronisasi:', err);
-                setSyncBadge('Belum Terhubung', 'local');
-                if (showFeedback) {
-                    const msg = err && err.message ? err.message : 'Gagal sinkronisasi.';
-                    showToast(msg, 'error');
-                }
-            } finally {
-                if (iconEl) iconEl.classList.remove('fa-spin');
-                if (btnEl) btnEl.disabled = false;
-            }
-        }
-
-        function saveCategories() {
-            localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
-        }
-
-        // Helper: pastikan dokumen memiliki foto asli (bukan kosong atau placeholder)
-        function hasValidPhoto(doc) {
-            return Boolean(doc && doc.photo && String(doc.photo).trim() !== '' && !String(doc.photo).includes('placehold.co'));
-        }
-
-        function renderCategoriesUI() {
-            const navContainer = document.getElementById('dynamic-categories-nav');
-            if (navContainer) {
-                navContainer.innerHTML = categories.map(cat => {
-                    const style = getCategoryStyle(cat);
-                    // Hanya hitung dokumen yang memiliki foto valid (tempat foto kosong tidak dihitung)
-                    const count = documents.filter(d => d.category === cat && hasValidPhoto(d)).length;
-                    const isActive = currentCategory === cat;
-                    const activeClass = isActive
-                        ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25'
-                        : 'text-slate-700 hover:bg-slate-100/90 border border-transparent';
-                    const iconBgClass = isActive
-                        ? 'bg-white/20'
-                        : 'bg-slate-100 border border-slate-200/70';
-                    const iconColor = isActive ? '#ffffff' : `#${style.colorHex}`;
-                    const countClass = isActive
-                        ? 'bg-white/20 text-white'
-                        : 'bg-slate-200/80 text-slate-700';
-                    const safeCat = cat.replace(/'/g, "\\'");
-                    return `
-                        <button onclick="switchView('${safeCat}')" ondragover="handleCategoryDragOver(event)" ondragleave="handleCategoryDragLeave(event)" ondrop="handleCategoryDrop(event, '${safeCat}')" data-category="${cat}" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-2xl text-sm font-semibold transition-all duration-200 ${activeClass}">
-                            <div class="flex items-center space-x-2.5 min-w-0">
-                                <span class="nav-icon-badge w-7 h-7 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors ${iconBgClass}">
-                                    <i class="fa-solid ${style.icon} text-[11px]" style="color:${iconColor}"></i>
-                                </span>
-                                <span class="truncate">${cat}</span>
-                            </div>
-                            <span class="nav-count-badge text-xs px-2 py-0.5 rounded-full font-bold transition-colors ${countClass}">${count}</span>
-                        </button>
-                    `;
-                }).join('');
-            }
-
-            const selectEl = document.getElementById('doc-category');
-            if (selectEl) {
-                const prevVal = selectEl.value;
-                selectEl.innerHTML = categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
-                if (categories.includes(prevVal)) {
-                    selectEl.value = prevVal;
-                }
-            }
-        }
-
-        // Perbarui badge status admin di header dan tombol edit di sidebar
-        function updateAdminUI() {
-            const badge = document.getElementById('admin-badge');
-            const sidebarEditBtn = document.getElementById('sidebar-edit-cat-btn');
-            if (badge) {
-                badge.classList.toggle('hidden', !isAdminLoggedIn);
-            }
-            if (sidebarEditBtn) {
-                sidebarEditBtn.classList.toggle('hidden', !isAdminLoggedIn);
-            }
-        }
-
-        // Kontrol Modal Kelola Jenis Dokumentasi (Khusus Admin)
-        function openManageCategoriesModal() {
-            if (!isAdminLoggedIn) {
-                showToast('Akses ditolak! Silakan login sebagai Admin terlebih dahulu.', 'error');
-                openLoginModal();
-                return;
-            }
-            closeLoginModal();
-            renderManageCategoriesList();
-            const modal = document.getElementById('manage-categories-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeManageCategoriesModal() {
-            const modal = document.getElementById('manage-categories-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function renderManageCategoriesList() {
-            const listEl = document.getElementById('manage-categories-list');
-            if (!listEl) return;
-            listEl.innerHTML = categories.map((cat, idx) => `
-                <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2">
-                    <input type="text" id="edit-cat-input-${idx}" value="${cat.replace(/"/g, '&quot;')}" class="flex-1 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <button type="button" onclick="handleRenameCategory(${idx})" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition" title="Simpan Perubahan">
-                        <i class="fa-solid fa-check"></i>
-                    </button>
-                    <button type="button" onclick="handleDeleteCategory(${idx})" class="px-2.5 py-1.5 bg-rose-100 hover:bg-rose-600 text-rose-600 hover:text-white text-xs font-semibold rounded-lg transition" title="Hapus Jenis">
-                        <i class="fa-solid fa-trash"></i>
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        function handleAddCategory(event) {
-            event.preventDefault();
-            if (!isAdminLoggedIn) return;
-            const input = document.getElementById('new-category-name');
-            const newName = input.value.trim();
-            if (!newName) return;
-            if (categories.some(c => c.toLowerCase() === newName.toLowerCase())) {
-                showToast('Jenis dokumentasi tersebut sudah ada.', 'error');
-                return;
-            }
-            categories.push(newName);
-            saveCategories();
-            input.value = '';
-            renderCategoriesUI();
-            renderManageCategoriesList();
-            showToast(`Jenis "${newName}" berhasil ditambahkan!`, 'success');
-        }
-
-        function handleRenameCategory(idx) {
-            if (!isAdminLoggedIn) return;
-            const oldName = categories[idx];
-            const input = document.getElementById(`edit-cat-input-${idx}`);
-            const newName = input ? input.value.trim() : '';
-            if (!newName) {
-                showToast('Nama jenis tidak boleh kosong.', 'error');
-                return;
-            }
-            if (newName === oldName) return;
-            if (categories.some((c, i) => i !== idx && c.toLowerCase() === newName.toLowerCase())) {
-                showToast('Nama jenis tersebut sudah digunakan.', 'error');
-                return;
-            }
-            categories[idx] = newName;
-            // Perbarui dokumen yang menggunakan kategori lama
-            documents.forEach(doc => {
-                if (doc.category === oldName) doc.category = newName;
-            });
-            if (currentCategory === oldName) {
-                currentCategory = newName;
-                document.getElementById('current-view-title').textContent = newName;
-            }
-            saveCategories();
-            saveDocuments();
-            renderCategoriesUI();
-            renderManageCategoriesList();
-            renderDocuments();
-            showToast(`"${oldName}" diubah menjadi "${newName}".`, 'success');
-        }
-
-        function handleDeleteCategory(idx) {
-            if (!isAdminLoggedIn) return;
-            if (categories.length <= 1) {
-                showToast('Minimal harus ada 1 jenis dokumentasi.', 'error');
-                return;
-            }
-            const removed = categories.splice(idx, 1)[0];
-            if (currentCategory === removed) {
-                switchView(categories[0]);
-            }
-            saveCategories();
-            renderCategoriesUI();
-            renderManageCategoriesList();
-            showToast(`Jenis "${removed}" telah dihapus.`, 'info');
-        }
-
-        // Kontrol Modal Login (muncul saat logo diklik)
-        function openLoginModal() {
-            const modal = document.getElementById('login-modal');
-            const form = document.getElementById('login-form');
-            const loggedInPanel = document.getElementById('logged-in-panel');
-            const errorEl = document.getElementById('login-error');
-
-            errorEl.classList.add('hidden');
-
-            if (isAdminLoggedIn) {
-                form.classList.add('hidden');
-                loggedInPanel.classList.remove('hidden');
-            } else {
-                form.classList.remove('hidden');
-                loggedInPanel.classList.add('hidden');
-                form.reset();
-            }
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeLoginModal() {
-            const modal = document.getElementById('login-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function handleLoginSubmit(event) {
-            event.preventDefault();
-            const username = document.getElementById('login-username').value.trim();
-            const password = document.getElementById('login-password').value;
-            const errorEl = document.getElementById('login-error');
-
-            if (username === 'admin' && password === '123') {
-                isAdminLoggedIn = true;
-                localStorage.setItem('sampur_admin_logged_in', 'true');
-                updateAdminUI();
-                closeLoginModal();
-                showToast('Login berhasil! Selamat datang, Admin.', 'success');
-            } else {
-                errorEl.classList.remove('hidden');
-            }
-        }
-
-        function handleLogout() {
-            isAdminLoggedIn = false;
-            localStorage.removeItem('sampur_admin_logged_in');
-            updateAdminUI();
-            closeLoginModal();
-            showToast('Anda telah logout dari Admin.', 'info');
-        }
-
-        function setGridLayout(cols) {
-            currentGridCols = cols;
-            const grid = document.getElementById('documents-grid');
-            if (grid) {
-                grid.classList.remove('md:grid-cols-2', 'md:grid-cols-3', 'md:grid-cols-4');
-                grid.classList.add(`md:grid-cols-${cols}`);
-            }
-            document.querySelectorAll('.layout-btn').forEach(btn => {
-                const btnCols = Number(btn.getAttribute('data-cols'));
-                if (btnCols === cols) {
-                    btn.className = 'layout-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25';
-                } else {
-                    btn.className = 'layout-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all text-slate-600 hover:text-slate-900 hover:bg-white/80';
-                }
-            });
-        }
-
-        // Bangun struktur HTML pratinjau A4 vertikal (otomatis terbagi menjadi lebih dari 1 lembar jika foto banyak)
-        function openPdfPreview() {
-            if (!currentCategory) {
-                showToast('Pilih kategori dokumentasi terlebih dahulu.', 'info');
-                return;
-            }
-            const grid = document.getElementById('documents-grid');
-            const imgs = grid ? Array.from(grid.querySelectorAll('img')).filter(img => img && img.src && !img.src.includes('placehold.co')) : [];
-            if (imgs.length === 0) {
-                showToast('Tidak ada foto dokumentasi asli untuk dipratinjau.', 'error');
-                return;
-            }
-
-            const titleText = document.getElementById('current-view-title').textContent;
-            const monthHeaderEl = document.getElementById('photo-month-header-text');
-            const pdfMainTitle = (monthHeaderEl && monthHeaderEl.textContent)
-                ? monthHeaderEl.textContent
-                : `Dokumentasi ${titleText}`;
-
-            // Hitung kapasitas foto per lembar A4 Portrait berdasarkan jumlah kolom
-            // 2 kolom = 6 foto (3 baris), 3 kolom = 12 foto (4 baris), 4 kolom = 20 foto (5 baris)
-            const rowsPerPageMap = { 2: 3, 3: 4, 4: 5 };
-            const rowsPerPage = rowsPerPageMap[currentGridCols] || 3;
-            const maxPerPage = currentGridCols * rowsPerPage;
-            const totalPages = Math.ceil(imgs.length / maxPerPage);
-            // Bagi foto secara merata antar lembar agar tidak ada halaman terakhir yang timpang
-            const photosPerPage = Math.ceil(imgs.length / totalPages);
-
-            const previewMeta = document.getElementById('pdf-preview-meta');
-            if (previewMeta) {
-                previewMeta.textContent = `Total: ${imgs.length} foto • ${totalPages} Lembar A4 • Layout ${currentGridCols} Kolom`;
-            }
-
-            let pagesHTML = '';
-            for (let p = 0; p < totalPages; p++) {
-                const startIdx = p * photosPerPage;
-                const pageImgs = imgs.slice(startIdx, startIdx + photosPerPage);
-                if (pageImgs.length === 0) continue;
-                const actualRows = Math.max(1, Math.ceil(pageImgs.length / currentGridCols));
-                // Jarak antar foto dinamis yang rapi dan proporsional
-                const dynamicGap = actualRows <= 2 ? '3.5mm' : (actualRows <= 3 ? '2.5mm' : '2mm');
-
-                let cellsHTML = '';
-                pageImgs.forEach(img => {
-                    if (!img || !img.src) return;
-                    cellsHTML += `
-                        <div style="border-radius:4px;overflow:hidden;width:100%;height:100%;display:flex;align-items:center;justify-content:center;break-inside:avoid;page-break-inside:avoid;">
-                            <img src="${img.src}" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:4px;">
-                        </div>
-                    `;
-                });
-
-                const headerHTML = p === 0
-                    ? `
-                        <div style="flex-shrink:0;border-bottom:2px solid #cbd5e1;padding-bottom:6px;margin-bottom:4mm;display:flex;justify-content:space-between;align-items:flex-end;">
-                            <div>
-                                <h1 style="font-size:15px;font-weight:700;color:#0f172a;margin:0;line-height:1.2;">${pdfMainTitle}</h1>
-                                <p style="font-size:9px;color:#64748b;margin:2px 0 0 0;">Total: ${imgs.length} foto &bull; Layout Kertas A4: ${currentGridCols} Kolom</p>
-                            </div>
-                            <span style="font-size:9px;font-weight:600;color:#475569;background:#f1f5f9;padding:2px 8px;border-radius:9999px;">Halaman ${p + 1} / ${totalPages}</span>
-                        </div>
-                    `
-                    : `
-                        <div style="flex-shrink:0;border-bottom:1px solid #cbd5e1;padding-bottom:5px;margin-bottom:4mm;display:flex;justify-content:space-between;align-items:center;">
-                            <span style="font-size:10px;font-weight:700;color:#334155;">${pdfMainTitle}</span>
-                            <span style="font-size:9px;font-weight:600;color:#475569;background:#f1f5f9;padding:2px 8px;border-radius:9999px;">Halaman ${p + 1} / ${totalPages}</span>
-                        </div>
-                    `;
-
-                pagesHTML += `
-                    <div class="a4-sheet" style="display:flex;flex-direction:column;width:210mm;height:296mm;background:#ffffff;padding:10mm;box-sizing:border-box;box-shadow:0 10px 25px rgba(15,23,42,0.12);border:1px solid #cbd5e1;border-radius:2px;overflow:hidden;page-break-after:${p < totalPages - 1 ? 'always' : 'auto'};break-after:${p < totalPages - 1 ? 'page' : 'auto'};">
-                        ${headerHTML}
-                        <div style="flex:1;min-height:0;display:grid;grid-template-columns:repeat(${currentGridCols}, minmax(0, 1fr));grid-template-rows:repeat(${actualRows}, minmax(0, 1fr));gap:${dynamicGap};width:100%;">
-                            ${cellsHTML}
-                        </div>
-                    </div>
-                `;
-            }
-
-            const previewContent = document.getElementById('pdf-preview-content');
-            previewContent.innerHTML = pagesHTML;
-
-            const modal = document.getElementById('pdf-preview-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closePdfPreview() {
-            const modal = document.getElementById('pdf-preview-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        async function downloadFromPreview() {
-            const previewContent = document.getElementById('pdf-preview-content');
-            if (!previewContent || !previewContent.innerHTML.trim()) {
-                showToast('Tidak ada konten pratinjau untuk disimpan.', 'error');
-                return;
-            }
-
-            if (typeof html2pdf === 'undefined') {
-                showToast('Pustaka PDF tidak tersedia, membuka dialog Simpan PDF...', 'info');
-                printFromPreview();
-                return;
-            }
-
-            const btn = document.getElementById('preview-download-btn');
-            const originalHTML = btn ? btn.innerHTML : '';
-            if (btn) {
-                btn.disabled = true;
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan...</span>';
-            }
-
-            let tempContainer = null;
-            try {
-                const titleText = document.getElementById('current-view-title').textContent || 'Dokumentasi';
-                const fileName = `Dokumentasi_Sampur_${titleText.replace(/[^a-zA-Z0-9]/g, '_')}_${currentGridCols}Kolom.pdf`;
-
-                // Ambil hanya lembar A4 yang memiliki foto valid (lembar kosong tidak dihitung)
-                const validSheets = Array.from(previewContent.querySelectorAll('.a4-sheet')).filter(sheet => {
-                    const sheetImgs = Array.from(sheet.querySelectorAll('img'));
-                    return sheetImgs.some(img => img && img.src && !img.src.includes('placehold.co'));
-                });
-
-                if (validSheets.length === 0) {
-                    showToast('Tidak ada lembar berisi foto valid untuk disimpan.', 'error');
-                    return;
-                }
-
-                // Wadah sementara di dalam layar (di belakang modal) agar html2canvas merender 1:1 tanpa lembar kosong
-                tempContainer = document.createElement('div');
-                tempContainer.style.position = 'fixed';
-                tempContainer.style.left = '0';
-                tempContainer.style.top = '0';
-                tempContainer.style.width = '210mm';
-                tempContainer.style.background = '#ffffff';
-                tempContainer.style.margin = '0';
-                tempContainer.style.padding = '0';
-                tempContainer.style.zIndex = '-1';
-                tempContainer.style.pointerEvents = 'none';
-                document.body.appendChild(tempContainer);
-
-                // Kloning setiap lembar A4 yang valid ke dalam wadah sementara
-                validSheets.forEach((sheet, idx) => {
-                    const clone = sheet.cloneNode(true);
-                    clone.style.boxSizing = 'border-box';
-                    clone.style.boxShadow = 'none';
-                    clone.style.border = 'none';
-                    clone.style.borderRadius = '0';
-                    clone.style.margin = '0';
-                    clone.style.width = '210mm';
-                    clone.style.height = '296mm';
-                    clone.style.padding = '10mm';
-                    clone.style.overflow = 'hidden';
-                    clone.style.pageBreakAfter = idx < validSheets.length - 1 ? 'always' : 'auto';
-                    clone.style.breakAfter = idx < validSheets.length - 1 ? 'page' : 'auto';
-                    tempContainer.appendChild(clone);
-                });
-
-                // Tunggu seluruh gambar selesai dimuat
-                const imgs = Array.from(tempContainer.querySelectorAll('img'));
-                await Promise.all(imgs.map(img => {
-                    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-                    return new Promise(resolve => {
-                        img.onload = resolve;
-                        img.onerror = resolve;
-                    });
-                }));
-
-                // Jeda singkat agar layout dan gambar benar-benar tergambar sebelum dipotret
-                await new Promise(resolve => setTimeout(resolve, 250));
-
-                const opt = {
-                    margin: 0,
-                    filename: fileName,
-                    image: { type: 'jpeg', quality: 0.95 },
-                    pagebreak: { mode: ['css', 'legacy'] },
-                    html2canvas: {
-                        scale: 2,
-                        useCORS: true,
-                        allowTaint: true,
-                        backgroundColor: '#ffffff',
-                        scrollX: 0,
-                        scrollY: 0,
-                        logging: false
-                    },
-                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-                };
-
-                await html2pdf().set(opt).from(tempContainer).save();
-                showToast('File PDF berhasil tersimpan di komputer Anda!', 'success');
-            } catch (err) {
-                console.error(err);
-                showToast('Gagal menyimpan langsung, membuka dialog Simpan PDF...', 'info');
-                printFromPreview();
-            } finally {
-                if (tempContainer && tempContainer.parentNode) {
-                    document.body.removeChild(tempContainer);
-                }
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerHTML = originalHTML;
-                }
-            }
-        }
-
-        function printFromPreview() {
-            const previewContent = document.getElementById('pdf-preview-content');
-            if (!previewContent || !previewContent.innerHTML.trim()) {
-                showToast('Tidak ada konten pratinjau untuk dicetak.', 'error');
-                return;
-            }
-
-            const validSheets = Array.from(previewContent.querySelectorAll('.a4-sheet')).filter(sheet => {
-                const sheetImgs = Array.from(sheet.querySelectorAll('img'));
-                return sheetImgs.some(img => img && img.src && !img.src.includes('placehold.co'));
-            });
-
-            if (validSheets.length === 0) {
-                showToast('Tidak ada lembar berisi foto valid untuk dicetak.', 'error');
-                return;
-            }
-
-            const titleText = document.getElementById('current-view-title').textContent || 'Dokumentasi Sampur';
-            const sheetsHTML = validSheets.map((sheet, idx) => {
-                const clone = sheet.cloneNode(true);
-                clone.style.boxShadow = 'none';
-                clone.style.border = 'none';
-                clone.style.borderRadius = '0';
-                clone.style.margin = '0 auto';
-                clone.style.pageBreakAfter = idx < validSheets.length - 1 ? 'always' : 'auto';
-                clone.style.breakAfter = idx < validSheets.length - 1 ? 'page' : 'auto';
-                return clone.outerHTML;
-            }).join('');
-
-            // Metode utama: buka tab cetak bersih agar tidak terblokir sandbox/iframe modal
-            const printWin = window.open('', '_blank', 'width=900,height=700');
-            if (printWin) {
-                printWin.document.open();
-                printWin.document.write(`
-                    <!DOCTYPE html>
-                    <html lang="id">
-                    <head>
-                        <meta charset="UTF-8">
-                        <title>Cetak - ${titleText}</title>
-                        <style>
-                            @page { size: A4 portrait; margin: 0; }
-                            * { box-sizing: border-box; }
-                            body { margin: 0; padding: 0; background: #ffffff; font-family: 'Inter', Arial, sans-serif; }
-                            .a4-sheet { width: 210mm !important; height: 296mm !important; padding: 10mm !important; overflow: hidden !important; }
-                        </style>
-                    </head>
-                    <body>
-                        ${sheetsHTML}
-                        <script>
-                            window.onload = function () {
-                                setTimeout(function () {
-                                    window.focus();
-                                    window.print();
-                                }, 300);
-                            };
-                        <\/script>
-                    </body>
-                    </html>
-                `);
-                printWin.document.close();
-                return;
-            }
-
-            // Fallback: cetak langsung di halaman saat ini jika popup diblokir browser
-            document.body.classList.add('printing-preview');
-            const cleanup = () => {
-                document.body.classList.remove('printing-preview');
-                window.removeEventListener('afterprint', cleanup);
-            };
-            window.addEventListener('afterprint', cleanup);
-
-            setTimeout(() => {
-                try {
-                    window.focus();
-                    window.print();
-                } catch (err) {
-                    console.error('Gagal memanggil window.print():', err);
-                    showToast('Gagal membuka dialog cetak browser.', 'error');
-                    cleanup();
-                }
-                setTimeout(cleanup, 3000);
-            }, 150);
-        }
-
-        // Export hasil dokumentasi ke PDF agar persis sama dengan pratinjau A4
-        async function exportToPDF() {
-            openPdfPreview();
-            showToast('Silakan periksa pratinjau, lalu klik tombol Simpan.', 'info');
-        }
-
-        // Simpan Dokumentasi Baru (mendukung banyak foto sekaligus + sinkron ke Code.gs)
-        async function handleFormSubmit(event) {
-            event.preventDefault();
-
-            const category = document.getElementById('doc-category').value;
-            const month = document.getElementById('doc-month').value;
-            const style = getCategoryStyle(category);
-            const defaultPhoto = `https://placehold.co/800x500/${style.colorHex}/ffffff?text=${encodeURIComponent(category)}`;
-            const photosToSave = uploadedImages.length > 0 ? [...uploadedImages] : [defaultPhoto];
-            const nowTimestamp = Date.now();
-            const submitBtn = event.target.querySelector('button[type="submit"]');
-            const originalSubmitHTML = submitBtn ? submitBtn.innerHTML : '';
-
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan...</span>';
-            }
-
-            try {
-                for (let idx = 0; idx < photosToSave.length; idx++) {
-                    const photoSrc = photosToSave[idx];
-                    const newDoc = {
-                        id: `doc-${nowTimestamp}-${idx}`,
-                        category: category,
-                        title: `${category} - ${formatDateIndo(month)}`,
-                        date: month,
-                        location: 'Area Sampur',
-                        reporter: isAdminLoggedIn ? 'Admin' : 'Pengguna',
-                        status: 'Tersimpan',
-                        description: `Dokumentasi ${category} periode ${formatDateIndo(month)}.`,
-                        photo: photoSrc
-                    };
-
-                    if (isFirebaseEnabled()) {
-                        const fbRes = await fetch(firebaseUrl(`${FIREBASE_DOCS_PATH}/${encodeURIComponent(newDoc.id)}`), {
-                            method: 'PUT',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(newDoc)
-                        });
-                        if (!fbRes.ok) {
-                            throw new Error(`Gagal menyimpan ke Firebase RTDB (HTTP ${fbRes.status}). Periksa Rules database.`);
-                        }
-                        await fetch(firebaseUrl(FIREBASE_CATS_PATH), {
-                            method: 'PUT',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(categories)
-                        });
-                    } else if (getActiveScriptUrl()) {
-                        const payloadStr = JSON.stringify({ action: 'add', data: newDoc });
-                        if (payloadStr.length > 2500000) {
-                            throw new Error('Ukuran data foto terlalu besar untuk dikirim ke Web App.');
-                        }
-
-                        let verifiedInSheet = false;
-                        try {
-                            const res = await fetch(getActiveScriptUrl(), {
-                                method: 'POST',
-                                mode: 'cors',
-                                redirect: 'follow',
-                                referrerPolicy: 'no-referrer',
-                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                                body: payloadStr
-                            });
-                            const textRes = await res.text();
-                            let result = {};
-                            try {
-                                result = JSON.parse(textRes);
-                            } catch (parseErr) {
-                                throw new Error('Respons server bukan JSON. Pastikan Deploy Web App: Execute as = Me & Who has access = Anyone.');
-                            }
-                            if (result.status !== 'success') {
-                                throw new Error(result.message || 'Server mengembalikan error.');
-                            }
-                            if (!result.saved || !result.row) {
-                                throw new Error('Server tidak mengonfirmasi baris tersimpan di Google Sheets.');
-                            }
-                            if (result.photo) {
-                                newDoc.photo = result.photo;
-                            }
-                            verifiedInSheet = true;
-                        } catch (fetchErr) {
-                            const errMsg = String(fetchErr && fetchErr.message ? fetchErr.message : fetchErr);
-                            if (!errMsg.includes('Failed to fetch')) {
-                                throw new Error('Gagal menyimpan ke Spreadsheet: ' + errMsg);
-                            }
-
-                            await fetch(getActiveScriptUrl(), {
-                                method: 'POST',
-                                mode: 'no-cors',
-                                redirect: 'follow',
-                                referrerPolicy: 'no-referrer',
-                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                                body: payloadStr
-                            });
-
-                            for (let attempt = 0; attempt < 3; attempt++) {
-                                await new Promise(resolve => setTimeout(resolve, 1400));
-                                await syncFromSheets(false);
-                                verifiedInSheet = documents.some(d => String(d.id) === String(newDoc.id));
-                                if (verifiedInSheet) break;
-                            }
-
-                            if (!verifiedInSheet) {
-                                console.warn('POST terkirim via no-cors, namun belum terverifikasi via GET di sandbox.');
-                                newDoc.status = 'Menunggu Verifikasi';
-                                showToast('Terkirim via mode sandbox (CORS diblokir). Klik Sinkron atau cek Sheet untuk memastikan.', 'info');
-                            }
-                        }
-                    }
-
-                    documents.unshift(newDoc);
-                }
-
-                saveDocuments();
-                updateCounts();
-                renderDocuments();
-                await syncFromSheets(false);
-
-                // Reset form & tutup modal
-                document.getElementById('doc-form').reset();
-                const now = new Date();
-                document.getElementById('doc-month').value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-                removeAllImagePreviews();
-                closeInputModal();
-
-                showToast(`${photosToSave.length} dokumentasi berhasil diproses!`);
-            } catch (err) {
-                console.error(err);
-                showToast(err.message || 'Gagal menyimpan ke Spreadsheet. Periksa SCRIPT_URL & Deploy.', 'error');
-            } finally {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = originalSubmitHTML;
-                }
-            }
-        }
-
-        // Pratinjau & kompresi otomatis banyak foto agar cepat diunggah dan tetap tajam untuk Google Drive
-        function compressImageFile(file, maxDim = 1600, quality = 0.82) {
-            return new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const img = new Image();
-                    img.onload = function() {
-                        const canvas = document.createElement('canvas');
-                        const ctx = canvas.getContext('2d');
-                        let width = img.width;
-                        let height = img.height;
-                        let currentMaxDim = maxDim;
-                        let currentQuality = quality;
-                        let dataUrl = '';
-
-                        // Perkecil resolusi & kualitas secara bertahap agar upload ke Drive cepat & stabil
-                        for (let attempt = 0; attempt < 6; attempt++) {
-                            const scale = Math.max(width, height) > currentMaxDim
-                                ? currentMaxDim / Math.max(width, height)
-                                : 1;
-                            canvas.width = Math.max(1, Math.round(width * scale));
-                            canvas.height = Math.max(1, Math.round(height * scale));
-                            ctx.clearRect(0, 0, canvas.width, canvas.height);
-                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                            dataUrl = canvas.toDataURL('image/jpeg', currentQuality);
-
-                            if (dataUrl.length <= 1600000) {
-                                break;
-                            }
-                            if (currentQuality > 0.55) {
-                                currentQuality -= 0.12;
-                            } else {
-                                currentMaxDim = Math.round(currentMaxDim * 0.8);
-                            }
-                        }
-
-                        resolve(dataUrl);
-                    };
-                    img.onerror = () => resolve(e.target.result);
-                    img.src = e.target.result;
-                };
-                reader.onerror = () => resolve(null);
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function previewImages(event) {
-            const files = Array.from(event.target.files);
-            if (files.length === 0) return;
-
-            for (const file of files) {
-                const compressedDataUrl = await compressImageFile(file);
-                if (compressedDataUrl) {
-                    uploadedImages.push(compressedDataUrl);
-                }
-            }
-            renderImagePreviews();
-            // Reset nilai input agar file yang sama bisa dipilih ulang jika perlu
-            event.target.value = '';
-        }
-
-        function renderImagePreviews() {
-            const container = document.getElementById('image-preview-container');
-            const grid = document.getElementById('image-preview-grid');
-            const countEl = document.getElementById('selected-photos-count');
-            const prompt = document.getElementById('upload-prompt');
-
-            if (uploadedImages.length === 0) {
-                container.classList.add('hidden');
-                prompt.classList.remove('hidden');
-                grid.innerHTML = '';
-                return;
-            }
-
-            prompt.classList.add('hidden');
-            container.classList.remove('hidden');
-            countEl.textContent = `${uploadedImages.length} foto dipilih`;
-
-            grid.innerHTML = uploadedImages.map((src, index) => `
-                <div class="relative group aspect-square rounded-lg overflow-hidden border border-slate-200 bg-white shadow-sm">
-                    <img src="${src}" alt="Preview ${index + 1}" class="w-full h-full object-cover">
-                    <button type="button" onclick="removeSingleImage(${index})" class="absolute top-1 right-1 bg-slate-900/75 hover:bg-rose-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-[10px] transition">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        function removeSingleImage(index) {
-            uploadedImages.splice(index, 1);
-            renderImagePreviews();
-        }
-
-        function removeAllImagePreviews() {
-            uploadedImages = [];
-            document.getElementById('doc-photo').value = '';
-            renderImagePreviews();
-        }
-
-        // Simpan data ke localStorage
-        function saveDocuments() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(documents));
-            } catch (e) {
-                showToast('Penyimpanan penuh. Coba gunakan ukuran foto lebih kecil.', 'error');
-            }
-        }
-
-        // Helper warna & ikon berdasarkan kategori
-        function getCategoryStyle(category) {
-            switch (category) {
-                case 'Safety Talk':
-                    return { badge: 'bg-amber-100 text-amber-800', icon: 'fa-bullhorn', colorHex: 'f59e0b' };
-                case 'Pengawasan':
-                    return { badge: 'bg-blue-100 text-blue-800', icon: 'fa-clipboard-check', colorHex: '2563eb' };
-                case 'KTA / TTA':
-                    return { badge: 'bg-rose-100 text-rose-800', icon: 'fa-triangle-exclamation', colorHex: 'e11d48' };
-                case 'Dapur Mess':
-                    return { badge: 'bg-emerald-100 text-emerald-800', icon: 'fa-utensils', colorHex: '059669' };
-                default:
-                    return { badge: 'bg-slate-100 text-slate-800', icon: 'fa-file-lines', colorHex: '475569' };
-            }
-        }
-
-        // Helper warna berdasarkan status
-        function getStatusStyle(status) {
-            switch (status) {
-                case 'Selesai':
-                    return 'bg-emerald-50 text-emerald-700 border border-emerald-200';
-                case 'Proses':
-                    return 'bg-amber-50 text-amber-700 border border-amber-200';
-                case 'Perlu Perhatian':
-                    return 'bg-rose-50 text-rose-700 border border-rose-200';
-                default:
-                    return 'bg-slate-50 text-slate-700 border border-slate-200';
-            }
-        }
-
-        // Format tanggal Indonesia
-        function formatDateIndo(dateStr) {
-            if (!dateStr) return '-';
-            if (dateStr.length === 7) {
-                const options = { month: 'long', year: 'numeric' };
-                return new Date(dateStr + '-01T00:00:00').toLocaleDateString('id-ID', options);
-            }
-            const options = { day: 'numeric', month: 'short', year: 'numeric' };
-            return new Date(dateStr + 'T00:00:00').toLocaleDateString('id-ID', options);
-        }
-
-        // Ganti tampilan kategori dari Sidebar atau Kartu Utama
-        function switchView(category) {
-            currentCategory = category;
-            
-            // Tampilkan header hasil + grid
-            document.getElementById('results-header').classList.remove('hidden');
-            document.getElementById('documents-grid').classList.remove('hidden');
-            
-            // Update tampilan aktif pada sidebar
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                const btnCat = btn.getAttribute('data-category');
-                const iconBadge = btn.querySelector('.nav-icon-badge');
-                const iconEl = btn.querySelector('i');
-                const badgeEl = btn.querySelector('.nav-count-badge');
-                if (btnCat === category) {
-                    btn.className = 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-2xl text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-500/25';
-                    if (iconBadge) iconBadge.className = 'nav-icon-badge w-7 h-7 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors bg-white/20';
-                    if (iconEl) iconEl.style.color = '#ffffff';
-                    if (badgeEl) badgeEl.className = 'nav-count-badge text-xs px-2 py-0.5 rounded-full font-bold transition-colors bg-white/20 text-white';
-                } else {
-                    const style = getCategoryStyle(btnCat);
-                    btn.className = 'nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-2xl text-sm font-semibold transition-all duration-200 text-slate-700 hover:bg-slate-100/90 border border-transparent';
-                    if (iconBadge) iconBadge.className = 'nav-icon-badge w-7 h-7 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors bg-slate-100 border border-slate-200/70';
-                    if (iconEl) iconEl.style.color = `#${style.colorHex}`;
-                    if (badgeEl) badgeEl.className = 'nav-count-badge text-xs px-2 py-0.5 rounded-full font-bold transition-colors bg-slate-200/80 text-slate-700';
-                }
-            });
-
-            // Update Judul & Subjudul
-            const titleEl = document.getElementById('current-view-title');
-            const subEl = document.getElementById('current-view-subtitle');
-
-            if (category === 'all') {
-                titleEl.textContent = 'Semua Dokumentasi';
-                subEl.textContent = 'Menampilkan seluruh arsip laporan Safety Talk, Pengawasan, KTA/TTA, dan Dapur Mess.';
-            } else {
-                titleEl.textContent = category;
-                const descMap = {
-                    'Safety Talk': 'Dokumentasi pengarahan keselamatan kerja harian dan briefing tim.',
-                    'Pengawasan': 'Laporan inspeksi rutin, monitoring operasional, dan pengawasan lapangan.',
-                    'KTA / TTA': 'Catatan temuan Kondisi Tidak Aman (KTA) dan Tindakan Tidak Aman (TTA).',
-                    'Dapur Mess': 'Laporan kebersihan, kelayakan pangan, dan inspeksi fasilitas dapur mess.'
-                };
-                subEl.textContent = descMap[category] || '';
-            }
-
-            renderDocuments();
-        }
-
-        // Update angka penghitung di sidebar
-        function updateCounts() {
-            renderCategoriesUI();
-            updateMonthFilterOptions();
-        }
-
-        // Perbarui pilihan dropdown filter bulan dari data yang tersedia
-        function updateMonthFilterOptions() {
-            const filterEl = document.getElementById('month-filter');
-            const prevVal = filterEl ? filterEl.value : '';
-            const monthSet = new Set();
-            documents.forEach(doc => {
-                if (doc.date && doc.date.length >= 7) {
-                    monthSet.add(doc.date.slice(0, 7));
-                }
-            });
-            const sortedMonths = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
-            const optionsHTML = `<option value="">Semua Bulan</option>` + sortedMonths.map(m =>
-                `<option value="${m}">${formatDateIndo(m)}</option>`
-            ).join('');
-
-            if (filterEl) {
-                filterEl.innerHTML = optionsHTML;
-                if (sortedMonths.includes(prevVal)) filterEl.value = prevVal;
-            }
-        }
-
-        // Render daftar kartu dokumentasi
-        function renderDocuments() {
-            const grid = document.getElementById('documents-grid');
-            const emptyState = document.getElementById('empty-state');
-
-            // Jika belum ada tombol jenis dokumentasi yang diklik, jangan tampilkan hasil
-            if (!currentCategory) {
-                grid.innerHTML = '';
-                emptyState.classList.add('hidden');
-                return;
-            }
-
-            const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
-            const monthFilterEl = document.getElementById('month-filter');
-            const selectedMonth = monthFilterEl ? monthFilterEl.value : '';
-
-            const filtered = documents.filter(doc => {
-                if (!hasValidPhoto(doc)) return false; // Lewati tempat foto kosong
-                const matchCategory = currentCategory === 'all' || doc.category === currentCategory;
-                const docMonth = doc.date ? doc.date.slice(0, 7) : '';
-                const matchMonth = !selectedMonth || docMonth === selectedMonth;
-                const matchSearch = 
-                    doc.title.toLowerCase().includes(searchQuery) ||
-                    doc.location.toLowerCase().includes(searchQuery) ||
-                    doc.reporter.toLowerCase().includes(searchQuery) ||
-                    doc.description.toLowerCase().includes(searchQuery);
-                return matchCategory && matchMonth && matchSearch;
-            });
-
-            if (filtered.length === 0) {
-                grid.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                const mh = document.getElementById('photo-month-header');
-                if (mh) mh.classList.add('hidden');
-                return;
-            }
-
-            // Update Header Foto sesuai kategori & bulan dari foto yang tampil
-            const mh = document.getElementById('photo-month-header');
-            const mhText = document.getElementById('photo-month-header-text');
-            if (mh && mhText) {
-                const firstDate = filtered[0].date || '';
-                const monthKey = selectedMonth || (firstDate.length >= 7 ? firstDate.slice(0, 7) : '');
-                const monthLabel = monthKey ? formatDateIndo(monthKey) : '';
-                const catLabel = currentCategory === 'all' ? 'Sampur' : currentCategory;
-                mhText.textContent = monthLabel
-                    ? `Dokumentasi ${catLabel} Bulan ${monthLabel}`
-                    : `Dokumentasi ${catLabel}`;
-                mh.classList.remove('hidden');
-            }
-
-            emptyState.classList.add('hidden');
-            grid.innerHTML = filtered.map(doc => {
-                const style = getCategoryStyle(doc.category);
-                const statusStyle = getStatusStyle(doc.status);
-                const fallbackImg = `https://placehold.co/800x500/${style.colorHex}/ffffff?text=${encodeURIComponent(doc.category)}`;
-                const photoSrc = doc.photo || fallbackImg;
-
-                return `
-                    <article draggable="true" ondragstart="handleCardDragStart(event, '${doc.id}')" ondragend="handleCardDragEnd(event)" onclick="openDetailModal('${doc.id}')" title="Seret ke kategori di sidebar untuk memindahkan" class="bg-white/90 rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/10 hover:border-blue-400/70 transition-all duration-300 cursor-grab active:cursor-grabbing group fade-in">
-                        <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden pointer-events-none">
-                            <img src="${photoSrc}" crossorigin="anonymous" alt="${doc.title}" onerror="this.src='${fallbackImg}'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-900/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-2.5">
-                                <span class="text-[10px] sm:text-[11px] font-medium text-white/95 bg-slate-900/50 backdrop-blur-sm px-2.5 py-1 rounded-full border border-white/15">
-                                    Klik untuk detail &bull; Seret untuk pindah
-                                </span>
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        // Fitur Drag & Drop: Seret foto ke tombol kategori di sidebar
-        let draggedDocId = null;
-
-        function handleCardDragStart(event, id) {
-            draggedDocId = id;
-            if (event.dataTransfer) {
-                event.dataTransfer.setData('text/plain', id);
-                event.dataTransfer.effectAllowed = 'move';
-            }
-            event.currentTarget.classList.add('opacity-50', 'ring-2', 'ring-blue-500');
-        }
-
-        function handleCardDragEnd(event) {
-            draggedDocId = null;
-            event.currentTarget.classList.remove('opacity-50', 'ring-2', 'ring-blue-500');
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.classList.remove('nav-drop-active', 'ring-2', 'ring-blue-500', 'ring-offset-1', 'scale-[1.02]');
-            });
-        }
-
-        function handleCategoryDragOver(event) {
-            event.preventDefault();
-            if (event.dataTransfer) {
-                event.dataTransfer.dropEffect = 'move';
-            }
-            event.currentTarget.classList.add('nav-drop-active', 'ring-2', 'ring-blue-500', 'ring-offset-1', 'scale-[1.02]');
-        }
-
-        function handleCategoryDragLeave(event) {
-            event.currentTarget.classList.remove('nav-drop-active', 'ring-2', 'ring-blue-500', 'ring-offset-1', 'scale-[1.02]');
-        }
-
-        async function handleCategoryDrop(event, targetCategory) {
-            event.preventDefault();
-            event.currentTarget.classList.remove('nav-drop-active', 'ring-2', 'ring-blue-500', 'ring-offset-1', 'scale-[1.02]');
-            const id = (event.dataTransfer && event.dataTransfer.getData('text/plain')) || draggedDocId;
-            if (!id) return;
-            await moveDocumentCategory(id, targetCategory);
-            draggedDocId = null;
-        }
-
-        // Kontrol Modal Input
-        function openInputModal() {
-            const modal = document.getElementById('input-modal');
-            // Pilih kategori otomatis sesuai menu yang sedang dibuka
-            if (currentCategory && currentCategory !== 'all') {
-                document.getElementById('doc-category').value = currentCategory;
-            }
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeInputModal() {
-            const modal = document.getElementById('input-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        // Kontrol Modal Detail
-        let activeDetailDocId = null;
-        let lightboxZoomed = false;
-
-        function openDetailModal(id) {
-            const doc = documents.find(d => d.id === id);
-            if (!doc) return;
-            activeDetailDocId = id;
-
-            const style = getCategoryStyle(doc.category);
-            const statusStyle = getStatusStyle(doc.status);
-            const fallbackImg = `https://placehold.co/800x500/${style.colorHex}/ffffff?text=${encodeURIComponent(doc.category)}`;
-
-            const imgEl = document.getElementById('detail-img');
-            imgEl.src = doc.photo || fallbackImg;
-            imgEl.onerror = () => imgEl.src = fallbackImg;
-            imgEl.classList.add('cursor-zoom-in');
-            imgEl.onclick = () => openLightbox(doc.photo || fallbackImg, doc.title, `${doc.category} • ${formatDateIndo(doc.date)}`);
-
-            const catBadge = document.getElementById('detail-category-badge');
-            catBadge.className = `absolute bottom-4 left-4 text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-md backdrop-blur-sm ${style.badge}`;
-            catBadge.innerHTML = `<i class="fa-solid ${style.icon} mr-1.5"></i>${doc.category}`;
-
-            const statusBadge = document.getElementById('detail-status-badge');
-            statusBadge.className = `text-xs font-semibold px-2.5 py-1 rounded-full ${statusStyle}`;
-            statusBadge.textContent = doc.status;
-
-            document.getElementById('detail-title').textContent = doc.title;
-            document.getElementById('detail-date').textContent = formatDateIndo(doc.date);
-            document.getElementById('detail-location').textContent = doc.location;
-            document.getElementById('detail-reporter').textContent = doc.reporter;
-            document.getElementById('detail-description').textContent = doc.description;
-
-            // Isi dropdown pindah kategori
-            const moveSelect = document.getElementById('detail-move-category');
-            if (moveSelect) {
-                moveSelect.innerHTML = categories.map(cat =>
-                    `<option value="${cat}" ${cat === doc.category ? 'selected' : ''}>${cat}</option>`
-                ).join('');
-            }
-            const moveBtn = document.getElementById('detail-move-btn');
-            if (moveBtn) {
-                moveBtn.onclick = () => moveDocumentCategory(doc.id);
-            }
-
-            // Tombol hapus
-            document.getElementById('detail-delete-btn').onclick = () => deleteDocument(doc.id);
-
-            const modal = document.getElementById('detail-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        // Pindahkan foto/dokumentasi ke kategori lain (bisa dari dropdown atau drag & drop)
-        async function moveDocumentCategory(id, targetCategory = null) {
-            const doc = documents.find(d => String(d.id) === String(id));
-            if (!doc) return;
-
-            const moveSelect = document.getElementById('detail-move-category');
-            const newCategory = (targetCategory || (moveSelect ? moveSelect.value : '') || '').trim();
-            const oldCategory = doc.category;
-
-            if (!newCategory || newCategory === oldCategory) {
-                closeDetailModal();
-                return;
-            }
-
-            doc.category = newCategory;
-
-            if (isFirebaseEnabled()) {
-                try {
-                    await fetch(firebaseUrl(`${FIREBASE_DOCS_PATH}/${encodeURIComponent(id)}`), {
-                        method: 'PATCH',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ category: newCategory })
-                    });
-                } catch (err) {
-                    console.error('Gagal memindahkan di Firebase:', err);
-                }
-            } else if (getActiveScriptUrl()) {
-                try {
-                    await fetch(getActiveScriptUrl(), {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action: 'move', id: id, newCategory: newCategory })
-                    });
-                } catch (err) {
-                    console.error('Gagal memindahkan di server:', err);
-                }
-            }
-
-            saveDocuments();
-            updateCounts();
-            renderDocuments();
-            closeDetailModal();
-            showToast(`Foto dipindahkan dari "${oldCategory}" ke "${newCategory}".`, 'success');
-        }
-
-        function closeDetailModal() {
-            const modal = document.getElementById('detail-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function openLightbox(src, title = 'Pratinjau Foto', meta = '') {
-            if (!src) return;
-            lightboxZoomed = false;
-            const modal = document.getElementById('lightbox-modal');
-            const img = document.getElementById('lightbox-img');
-            const titleEl = document.getElementById('lightbox-title');
-            const metaEl = document.getElementById('lightbox-meta');
-            const zoomLabel = document.getElementById('lightbox-zoom-label');
-
-            img.src = src;
-            img.style.transform = 'scale(1)';
-            if (titleEl) titleEl.textContent = title;
-            if (metaEl) metaEl.textContent = meta;
-            if (zoomLabel) zoomLabel.textContent = 'Zoom 1.5x';
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function openLightboxFromDetail() {
-            const doc = documents.find(d => d.id === activeDetailDocId);
-            if (!doc) return;
-            openLightbox(doc.photo, doc.title, `${doc.category} • ${formatDateIndo(doc.date)}`);
-        }
-
-        function toggleLightboxZoom() {
-            const img = document.getElementById('lightbox-img');
-            const zoomLabel = document.getElementById('lightbox-zoom-label');
-            if (!img) return;
-            lightboxZoomed = !lightboxZoomed;
-            img.style.transform = lightboxZoomed ? 'scale(1.5)' : 'scale(1)';
-            if (zoomLabel) zoomLabel.textContent = lightboxZoomed ? 'Reset 1x' : 'Zoom 1.5x';
-        }
-
-        function handleLightboxBackdropClick(event) {
-            if (event.target && event.target.id === 'lightbox-modal') {
-                closeLightbox();
-            }
-        }
-
-        function closeLightbox() {
-            const modal = document.getElementById('lightbox-modal');
-            if (!modal) return;
-            lightboxZoomed = false;
-            const img = document.getElementById('lightbox-img');
-            if (img) img.style.transform = 'scale(1)';
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape') {
-                closeLightbox();
-                closeDetailModal();
-                closeInputModal();
-                closePdfPreview();
-                closeLoginModal();
-                closeManageCategoriesModal();
-                closeSheetConfigModal();
-            }
+        saveDocs(); renderAll();
+        setSyncText('Terhubung Sheets', 'text-emerald-200');
+        if (feedback) showToast('Sinkronisasi selesai (' + remote.length + ' data dari Sheets).');
+      } catch (e) {
+        setSyncText('Mode Lokal', '');
+        if (feedback) showToast(e.message || 'Gagal sinkronisasi.', 'error');
+      } finally {
+        spin.classList.remove('animate-spin');
+      }
+    }
+
+    async function postSheet(payload) {
+      const url = (scriptUrl || '').trim();
+      if (!url || validateScriptUrl(url)) return { ok: false };
+      const body = JSON.stringify(payload);
+      if (body.length > 2500000) return { ok: false, error: 'Foto terlalu besar (>2.5MB).' };
+      try {
+        const res = await fetch(url, {
+          method: 'POST', mode: 'cors', redirect: 'follow', referrerPolicy: 'no-referrer',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body
         });
-
-        async function deleteDocument(id) {
-            if (!id) return;
-            documents = documents.filter(d => String(d.id) !== String(id));
-
-            if (isFirebaseEnabled()) {
-                try {
-                    await fetch(firebaseUrl(`${FIREBASE_DOCS_PATH}/${encodeURIComponent(id)}`), {
-                        method: 'DELETE'
-                    });
-                } catch (err) {
-                    console.error('Gagal menghapus di Firebase:', err);
-                }
-            } else if (getActiveScriptUrl()) {
-                try {
-                    await fetch(getActiveScriptUrl(), {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action: 'delete', id: id })
-                    });
-                } catch (err) {
-                    console.error('Gagal menghapus di server:', err);
-                }
-            }
-
-            saveDocuments();
-            updateCounts();
-            renderDocuments();
-            closeDetailModal();
-            showToast('Laporan dokumentasi telah dihapus.', 'info');
+        const text = await res.text();
+        if (text.trimStart().startsWith('<')) return { ok: false, error: 'Akses Web App belum publik.' };
+        const json = JSON.parse(text);
+        if (json.status !== 'success') return { ok: false, error: json.message || 'Server error.' };
+        return { ok: true, photo: json.photo ? normalizePhotoUrl(json.photo) : undefined };
+      } catch (err) {
+        if (String(err.message || err).includes('Failed to fetch')) {
+          try {
+            await fetch(url, { method: 'POST', mode: 'no-cors', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
+            return { ok: true, queued: true };
+          } catch { return { ok: false }; }
         }
+        return { ok: false, error: err.message };
+      }
+    }
 
-        // Tampilkan Notifikasi Toast
-        let toastTimeout;
-        function showToast(message, type = 'success') {
-            const toast = document.getElementById('toast');
-            const icon = document.getElementById('toast-icon');
-            const msg = document.getElementById('toast-message');
+    // Input Modal
+    function openInputModal() {
+      document.getElementById('in-cat').value = categories.includes(currentCategory) ? currentCategory : categories[0];
+      document.getElementById('in-month').value = currentMonthValue();
+      document.getElementById('in-error').classList.add('hidden');
+      openModal('input-modal');
+    }
 
-            msg.textContent = message;
-            if (type === 'error') {
-                icon.className = 'fa-solid fa-circle-exclamation text-rose-400';
-            } else if (type === 'info') {
-                icon.className = 'fa-solid fa-circle-info text-blue-400';
-            } else {
-                icon.className = 'fa-solid fa-circle-check text-emerald-400';
-            }
+    async function handlePickFiles(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      let o = 0, c = 0;
+      for (const f of files) {
+        const res = await compressFile(f);
+        if (res) { pickedPhotos.push(res.dataUrl); o += res.orig; c += res.comp; }
+      }
+      e.target.value = '';
+      renderPicked();
+      showToast('Kompresi: ' + formatBytes(o) + ' → ' + formatBytes(c));
+    }
 
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
+    function renderPicked() {
+      const wrap = document.getElementById('in-preview-wrap');
+      const grid = document.getElementById('in-preview-grid');
+      if (!pickedPhotos.length) { wrap.classList.add('hidden'); grid.innerHTML = ''; return; }
+      wrap.classList.remove('hidden');
+      document.getElementById('in-preview-count').textContent = pickedPhotos.length + ' foto dipilih';
+      grid.innerHTML = '';
+      pickedPhotos.forEach((src, i) => {
+        const d = document.createElement('div');
+        d.className = 'relative aspect-square rounded-lg overflow-hidden border border-slate-200 bg-white';
+        d.innerHTML = '<img src="' + esc(src) + '" class="w-full h-full object-cover" />' +
+          '<button type="button" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-slate-900/80 text-white text-[10px] cursor-pointer">✕</button>';
+        d.querySelector('button').onclick = () => { pickedPhotos.splice(i, 1); renderPicked(); };
+        grid.appendChild(d);
+      });
+    }
+
+    function clearPickedFiles() { pickedPhotos = []; renderPicked(); }
+
+    async function handleInputSubmit(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('in-error');
+      if (!pickedPhotos.length) {
+        errEl.textContent = 'Tambahkan minimal 1 foto sebelum menyimpan.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      const cat = document.getElementById('in-cat').value;
+      const month = document.getElementById('in-month').value;
+      const title = document.getElementById('in-title').value.trim();
+      const loc = document.getElementById('in-loc').value.trim();
+      const desc = document.getElementById('in-desc').value.trim();
+      const btn = document.getElementById('in-submit-btn');
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+
+      const mLabel = formatMonthIndo(month);
+      const added = [];
+      for (let i = 0; i < pickedPhotos.length; i++) {
+        const doc = {
+          id: 'doc-' + Date.now() + '-' + i,
+          category: cat,
+          title: title || (pickedPhotos.length > 1 ? cat + ' - ' + mLabel + ' (' + (i + 1) + ')' : cat + ' - ' + mLabel),
+          date: month,
+          location: loc || 'Area Sampur',
+          reporter: isAdmin ? 'Admin' : 'Pengguna',
+          status: scriptUrl ? 'Tersimpan' : 'Tersimpan Lokal',
+          description: desc || 'Dokumentasi ' + cat + ' periode ' + mLabel + '.',
+          photo: pickedPhotos[i]
+        };
+        if (scriptUrl) {
+          const r = await postSheet({ action: 'add', data: doc });
+          if (r.ok && r.photo) doc.photo = r.photo;
+          else if (!r.ok || r.queued) doc.status = 'Tersimpan Lokal';
         }
+        added.push(doc);
+      }
 
-        // Inisialisasi aplikasi saat halaman dimuat
-        (async function initApp() {
-            loadCategories();
-            await loadDocuments();
-            updateCounts();
-            updateAdminUI();
-            setGridLayout(currentGridCols);
-            if (categories.length > 0) {
-                switchView(categories[0]);
-            }
-            const initialNow = new Date();
-            const docMonthEl = document.getElementById('doc-month');
-            if (docMonthEl) {
-                docMonthEl.value = `${initialNow.getFullYear()}-${String(initialNow.getMonth() + 1).padStart(2, '0')}`;
-            }
-            await syncFromSheets(false);
-        })();
-    </script>
+      documents = [...added.reverse(), ...documents];
+      currentCategory = cat;
+      saveDocs(); renderAll();
+      document.getElementById('in-title').value = '';
+      document.getElementById('in-loc').value = '';
+      document.getElementById('in-desc').value = '';
+      clearPickedFiles();
+      btn.disabled = false; btn.textContent = 'Simpan Dokumentasi';
+      closeModal('input-modal');
+      showToast(added.length + ' dokumentasi berhasil disimpan.');
+    }
+
+    // Detail & Move/Delete
+    function openDetailModal(id) {
+      const doc = documents.find(d => d.id === id);
+      if (!doc) return;
+      activeDocId = id;
+      document.getElementById('dt-img').src = doc.photo;
+      document.getElementById('dt-title').textContent = doc.title;
+      document.getElementById('dt-meta').textContent = [doc.category, formatMonthIndo(doc.date), doc.location, doc.reporter, doc.status].join(' · ');
+      document.getElementById('dt-desc').textContent = doc.description;
+      const sel = document.getElementById('dt-move-cat');
+      sel.innerHTML = categories.map(c => '<option value="' + esc(c) + '"' + (c === doc.category ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+      renderDeleteButton(false);
+      openModal('detail-modal');
+    }
+
+    function renderDeleteButton(confirming) {
+      const area = document.getElementById('dt-del-area');
+      if (!confirming) {
+        area.innerHTML = '<button type="button" onclick="renderDeleteButton(true)" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold rounded-lg cursor-pointer">Hapus</button>';
+      } else {
+        area.innerHTML = '<span class="text-xs font-medium text-rose-700 mr-2">Yakin hapus?</span>' +
+          '<button type="button" onclick="deleteActiveDoc()" class="px-3 py-1.5 bg-rose-600 text-white text-xs font-semibold rounded-lg mr-1 cursor-pointer">Ya</button>' +
+          '<button type="button" onclick="renderDeleteButton(false)" class="px-3 py-1.5 bg-slate-100 text-xs rounded-lg cursor-pointer">Batal</button>';
+      }
+    }
+
+    async function moveActiveDoc() {
+      const target = document.getElementById('dt-move-cat').value;
+      await moveDocCategory(activeDocId, target);
+      closeModal('detail-modal');
+    }
+
+    async function moveDocCategory(id, targetCat) {
+      const doc = documents.find(d => d.id === id);
+      if (!doc || !targetCat || doc.category === targetCat) return;
+      doc.category = targetCat;
+      if (scriptUrl && !doc.isSample) await postSheet({ action: 'move', id, newCategory: targetCat });
+      saveDocs(); renderAll();
+      showToast('Foto dipindahkan ke "' + targetCat + '".');
+    }
+
+    async function deleteActiveDoc() {
+      const doc = documents.find(d => d.id === activeDocId);
+      if (!doc) return;
+      documents = documents.filter(d => d.id !== activeDocId);
+      if (scriptUrl && !doc.isSample) await postSheet({ action: 'delete', id: doc.id });
+      saveDocs(); renderAll(); closeModal('detail-modal');
+      showToast('Dokumentasi telah dihapus.', 'info');
+    }
+
+    // Lightbox
+    function openLightboxFromDetail() {
+      const list = getFiltered();
+      const idx = list.findIndex(d => d.id === activeDocId);
+      if (idx < 0) return;
+      lbIndex = idx; lbZoom = 1;
+      renderLightbox(); openModal('lightbox-modal');
+    }
+    function renderLightbox() {
+      const list = getFiltered();
+      const doc = list[lbIndex];
+      if (!doc) return closeModal('lightbox-modal');
+      document.getElementById('lb-img').src = doc.photo;
+      document.getElementById('lb-img').style.transform = 'scale(' + lbZoom + ')';
+      document.getElementById('lb-zoom-btn').textContent = lbZoom + 'x';
+      document.getElementById('lb-title').textContent = doc.title;
+      document.getElementById('lb-meta').textContent = doc.category + ' · ' + formatMonthIndo(doc.date) + ' · ' + (lbIndex + 1) + ' / ' + list.length;
+      document.getElementById('lb-prev').classList.toggle('hidden', lbIndex <= 0);
+      document.getElementById('lb-next').classList.toggle('hidden', lbIndex >= list.length - 1);
+    }
+    function stepLightbox(delta) {
+      const list = getFiltered();
+      const next = lbIndex + delta;
+      if (next >= 0 && next < list.length) { lbIndex = next; lbZoom = 1; renderLightbox(); }
+    }
+    function toggleLbZoom() {
+      lbZoom = lbZoom === 1 ? 1.5 : lbZoom === 1.5 ? 2 : 1;
+      renderLightbox();
+    }
+
+    // PDF Preview A4
+    function openPdfModal() {
+      const list = getFiltered();
+      if (!list.length) return showToast('Tidak ada foto untuk dicetak.', 'info');
+      renderPdfPages();
+      openModal('pdf-modal');
+    }
+    function renderPdfPages() {
+      const list = getFiltered();
+      const rowsMap = { 2: 3, 3: 4, 4: 5 };
+      const maxPerPage = gridCols * (rowsMap[gridCols] || 4);
+      const totalPages = Math.max(1, Math.ceil(list.length / maxPerPage));
+      const perPage = Math.ceil(list.length / totalPages);
+      const title = document.getElementById('month-banner').textContent || ('Dokumentasi ' + currentCategory);
+      document.getElementById('pdf-meta').textContent = list.length + ' foto · ' + totalPages + ' lembar A4 · ' + gridCols + ' kolom';
+      document.querySelectorAll('.pcol-btn').forEach(b => {
+        const active = Number(b.dataset.pcols) === gridCols;
+        b.className = 'pcol-btn px-2.5 py-1 rounded text-xs font-semibold cursor-pointer ' + (active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600');
+      });
+
+      const container = document.getElementById('pdf-pages');
+      container.innerHTML = '';
+      for (let p = 0; p < totalPages; p++) {
+        const items = list.slice(p * perPage, (p + 1) * perPage);
+        if (!items.length) continue;
+        const rows = Math.max(1, Math.ceil(items.length / gridCols));
+        const gap = rows <= 2 ? '4mm' : rows <= 3 ? '3mm' : '2.2mm';
+        const sheet = document.createElement('div');
+        sheet.className = 'a4-sheet bg-white border border-slate-300 shadow-lg flex flex-col overflow-hidden shrink-0';
+        sheet.style.cssText = 'width:210mm;height:296.5mm;padding:9mm;box-sizing:border-box;';
+        sheet.innerHTML =
+          '<div class="shrink-0 flex items-end justify-between border-b ' + (p === 0 ? 'border-b-2 pb-2 mb-3.5' : 'pb-1.5 mb-3') + ' border-slate-300">' +
+            '<div><h4 class="font-bold text-slate-900 ' + (p === 0 ? 'text-[15px]' : 'text-[11px]') + '">' + esc(title) + '</h4>' +
+            (p === 0 ? '<p class="text-[9.5px] text-slate-500">Total: ' + list.length + ' foto · Layout A4: ' + gridCols + ' Kolom</p>' : '') +
+            '</div><span class="text-[9.5px] font-mono font-semibold text-slate-600">Hal ' + (p + 1) + ' / ' + totalPages + '</span>' +
+          '</div>' +
+          '<div class="flex-1 min-h-0 grid" style="grid-template-columns:repeat(' + gridCols + ',minmax(0,1fr));grid-template-rows:repeat(' + rows + ',minmax(0,1fr));gap:' + gap + '">' +
+            items.map(d => '<div class="w-full h-full bg-slate-50 border border-slate-200 rounded flex items-center justify-center overflow-hidden p-1"><img src="' + esc(d.photo) + '" referrerpolicy="no-referrer" class="max-w-full max-h-full object-contain" /></div>').join('') +
+          '</div>';
+        container.appendChild(sheet);
+      }
+    }
+    function printPdfPreview() {
+      document.body.classList.add('printing-preview');
+      const done = () => { document.body.classList.remove('printing-preview'); window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done);
+      setTimeout(() => { try { window.print(); } catch { done(); } setTimeout(done, 3000); }, 100);
+    }
+
+    // Admin Login & Categories
+    function openLoginModal() {
+      document.getElementById('lg-err').classList.add('hidden');
+      document.getElementById('login-form').classList.toggle('hidden', isAdmin);
+      document.getElementById('logged-panel').classList.toggle('hidden', !isAdmin);
+      openModal('login-modal');
+    }
+    function handleLogin(e) {
+      e.preventDefault();
+      if (document.getElementById('lg-user').value.trim() === 'admin' && document.getElementById('lg-pass').value === '123') {
+        isAdmin = true; safeSet(KEYS.admin, 'true');
+        closeModal('login-modal'); renderAll();
+        showToast('Login Admin berhasil.');
+      } else {
+        document.getElementById('lg-err').classList.remove('hidden');
+      }
+    }
+    function handleLogout() {
+      isAdmin = false; safeDel(KEYS.admin);
+      closeModal('login-modal'); renderAll();
+      showToast('Anda telah logout.', 'info');
+    }
+    function openManageCatsModal() {
+      if (!isAdmin) return openLoginModal();
+      const wrap = document.getElementById('manage-cats-list');
+      wrap.innerHTML = '';
+      categories.forEach((cat, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 p-2 bg-slate-50 border border-slate-200 rounded-xl';
+        row.innerHTML = '<input type="text" value="' + esc(cat) + '" class="flex-1 min-w-0 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-sm" />' +
+          '<button type="button" class="save-cat px-2.5 py-1.5 bg-emerald-600 text-white text-xs font-semibold rounded-lg cursor-pointer">✓</button>' +
+          '<button type="button" class="del-cat px-2.5 py-1.5 bg-rose-50 text-rose-700 text-xs font-semibold rounded-lg cursor-pointer">✕</button>';
+        row.querySelector('.save-cat').onclick = () => {
+          const next = row.querySelector('input').value.trim();
+          if (!next || next === cat) return;
+          if (categories.some((c, i) => i !== idx && c.toLowerCase() === next.toLowerCase())) return showToast('Nama sudah digunakan.', 'error');
+          categories[idx] = next;
+          documents.forEach(d => { if (d.category === cat) d.category = next; });
+          if (currentCategory === cat) currentCategory = next;
+          saveCats(); saveDocs(); renderAll(); openManageCatsModal();
+        };
+        row.querySelector('.del-cat').onclick = () => {
+          if (categories.length <= 1) return showToast('Minimal 1 kategori.', 'error');
+          const removed = categories.splice(idx, 1)[0];
+          documents.forEach(d => { if (d.category === removed) d.category = categories[0]; });
+          if (currentCategory === removed) currentCategory = categories[0];
+          saveCats(); saveDocs(); renderAll(); openManageCatsModal();
+        };
+        wrap.appendChild(row);
+      });
+      openModal('manage-cats-modal');
+    }
+    function handleAddCat(e) {
+      e.preventDefault();
+      const inp = document.getElementById('new-cat-name');
+      const v = inp.value.trim();
+      if (!v) return;
+      if (categories.some(c => c.toLowerCase() === v.toLowerCase())) return showToast('Kategori sudah ada.', 'error');
+      categories.push(v); inp.value = '';
+      saveCats(); renderAll(); openManageCatsModal();
+    }
+
+    // Sheet Config
+    function openSheetModal() {
+      document.getElementById('sheet-url').value = scriptUrl;
+      document.getElementById('sheet-err').classList.add('hidden');
+      openModal('sheet-modal');
+    }
+    async function handleSaveSheet(e) {
+      e.preventDefault();
+      const v = document.getElementById('sheet-url').value.trim();
+      const err = validateScriptUrl(v);
+      const errEl = document.getElementById('sheet-err');
+      if (err) { errEl.textContent = err; errEl.classList.remove('hidden'); return; }
+      errEl.classList.add('hidden');
+      scriptUrl = v; safeSet(KEYS.url, v);
+      closeModal('sheet-modal');
+      await syncFromSheets(true);
+    }
+    async function resetSheetUrl() {
+      scriptUrl = DEFAULT_SCRIPT_URL; safeDel(KEYS.url);
+      closeModal('sheet-modal');
+      await syncFromSheets(true);
+    }
+
+    // Keyboard shortcuts (Escape closes topmost modal only)
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('lightbox-modal').classList.contains('hidden')) {
+        if (e.key === 'ArrowLeft') stepLightbox(-1);
+        if (e.key === 'ArrowRight') stepLightbox(1);
+        if (e.key === 'Escape') closeModal('lightbox-modal');
+        return;
+      }
+      if (e.key !== 'Escape') return;
+      for (const id of ['detail-modal', 'pdf-modal', 'manage-cats-modal', 'sheet-modal', 'login-modal', 'input-modal']) {
+        if (!document.getElementById(id).classList.contains('hidden')) { closeModal(id); return; }
+      }
+    });
+
+    // Init
+    setCols(3);
+    renderAll();
+    syncFromSheets(false);
+  </script>
 </body>
-</html></selection-tag>
+</html>
