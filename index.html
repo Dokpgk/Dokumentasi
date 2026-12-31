@@ -317,7 +317,10 @@
   <div id="modal-pdf" class="hidden no-print fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-[2px]">
     <div class="bg-white border border-slate-200 rounded-2xl shadow-xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden modal-enter">
       <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-b border-slate-200">
-        <h3 class="text-base font-bold text-slate-900">Pratinjau Cetak / PDF A4</h3>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Pratinjau Cetak / PDF A4</h3>
+          <p id="pdf-summary" class="text-xs text-slate-500 tabular-nums">0 foto · 0 lembar A4</p>
+        </div>
         <div class="flex items-center gap-2">
           <button id="btn-print-browser" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer">Cetak Browser</button>
           <button id="btn-download-pdf" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer">Unduh PDF</button>
@@ -469,6 +472,37 @@
         return /^https?:\/\//.test(url) || url.startsWith('/') ? url : '';
       }
 
+      // Lembar foto kosong, placeholder, atau contoh lama TIDAK dihitung (status = 0)
+      function hasDisplayablePhoto(doc) {
+        if (!doc || typeof doc.photo !== 'string') return false;
+        const trimmed = doc.photo.trim();
+        if (!trimmed) return false;
+        const lower = trimmed.toLowerCase();
+        if (
+          lower === '-' ||
+          lower === '0' ||
+          lower === 'false' ||
+          lower === 'null' ||
+          lower === 'undefined' ||
+          lower === 'none' ||
+          lower === 'n/a' ||
+          lower === 'kosong' ||
+          lower.includes('placehold.co') ||
+          lower.includes('via.placeholder.com') ||
+          lower.includes('dummyimage.com') ||
+          (lower.startsWith('data:image/svg+xml') && lower.includes('contoh%20lokal'))
+        ) {
+          return false;
+        }
+        return (
+          lower.startsWith('data:image/') ||
+          lower.startsWith('blob:') ||
+          lower.startsWith('https://') ||
+          lower.startsWith('http://') ||
+          lower.startsWith('/')
+        );
+      }
+
       function currentMonth() {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -513,8 +547,17 @@
 
       let categories = loadJson(KEYS.CATS, [...DEFAULT_CATEGORIES]);
       if (!Array.isArray(categories) || categories.length === 0) categories = [...DEFAULT_CATEGORIES];
-      let documents = loadJson(KEYS.DOCS, []);
-      if (!Array.isArray(documents)) documents = [];
+
+      // Buang data contoh lama (sample-*) atau entri tanpa foto valid dari localStorage
+      const rawDocs = loadJson(KEYS.DOCS, []);
+      let documents = Array.isArray(rawDocs)
+        ? rawDocs
+            .filter((d) => d && typeof d === 'object' && d.isSample !== true && !String(d.id || '').startsWith('sample-'))
+            .map((d) => ({ ...d, photo: normalizePhotoUrl(d.photo) }))
+            .filter((d) => hasDisplayablePhoto(d))
+        : [];
+
+      let failedPhotoUrls = {};
       let scriptUrl = safeGet(KEYS.URL);
       if (scriptUrl === null) scriptUrl = DEFAULT_SCRIPT_URL;
       let isAdmin = safeGet(KEYS.ADMIN) === 'true';
@@ -532,6 +575,10 @@
       let toastTimer = null;
 
       const $ = (id) => document.getElementById(id);
+
+      function isCountable(doc) {
+        return hasDisplayablePhoto(doc) && !failedPhotoUrls[doc.photo];
+      }
 
       function showToast(msg, type = 'success') {
         const el = $('toast');
@@ -576,11 +623,15 @@
       function getFiltered() {
         const q = searchQuery.trim().toLowerCase();
         return documents.filter((d) => {
-          if (!d.photo || d.category !== currentCategory) return false;
+          if (!hasDisplayablePhoto(d) || d.category !== currentCategory) return false;
           if (selectedMonth && normalizeMonth(d.date) !== selectedMonth) return false;
           if (!q) return true;
           return [d.title, d.location, d.reporter, d.description].some((x) => String(x || '').toLowerCase().includes(q));
         });
+      }
+
+      function getCountableFiltered() {
+        return getFiltered().filter((d) => !failedPhotoUrls[d.photo]);
       }
 
       function getBannerTitle(items) {
@@ -592,15 +643,14 @@
       function render() {
         if (!categories.includes(currentCategory)) currentCategory = categories[0];
 
-        // Admin state
         $('admin-badge').classList.toggle('hidden', !isAdmin);
         $('btn-edit-categories').classList.toggle('hidden', !isAdmin);
 
-        // Sidebar kategori
+        // Sidebar kategori (hanya menghitung foto valid & tidak gagal muat; jika kosong = 0)
         const nav = $('category-nav');
         nav.innerHTML = '';
         categories.forEach((cat) => {
-          const count = documents.filter((d) => d.photo && d.category === cat).length;
+          const count = documents.filter((d) => isCountable(d) && d.category === cat).length;
           const active = cat === currentCategory;
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -616,9 +666,7 @@
             btn.classList.remove('ring-2', 'ring-sky-500');
             const id = e.dataTransfer.getData('text/plain') || draggedId;
             const doc = documents.find((d) => d.id === id);
-            if (doc && doc.category !== cat) {
-              requestMove(doc, cat);
-            }
+            if (doc && doc.category !== cat) requestMove(doc, cat);
           };
           nav.appendChild(btn);
         });
@@ -631,20 +679,24 @@
           b.className = `px-3 py-1 rounded-md text-xs font-semibold cursor-pointer ${active ? 'bg-sky-900 text-white' : 'text-slate-600 hover:text-slate-900'}`;
         });
 
-        // Filter bulan
+        // Filter bulan (hanya dari foto yang valid & tidak gagal dimuat)
         const monthSet = new Set();
-        documents.forEach((d) => { const m = normalizeMonth(d.date); if (/^\d{4}-\d{2}$/.test(m)) monthSet.add(m); });
+        documents.forEach((d) => {
+          if (!isCountable(d)) return;
+          const m = normalizeMonth(d.date);
+          if (/^\d{4}-\d{2}$/.test(m)) monthSet.add(m);
+        });
         const months = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
-        const mf = $('month-filter');
-        mf.innerHTML = `<option value="">Semua Bulan</option>` + months.map((m) => `<option value="${esc(m)}" ${m === selectedMonth ? 'selected' : ''}>${esc(formatMonthIndo(m))}</option>`).join('');
+        $('month-filter').innerHTML = `<option value="">Semua Bulan</option>` + months.map((m) => `<option value="${esc(m)}" ${m === selectedMonth ? 'selected' : ''}>${esc(formatMonthIndo(m))}</option>`).join('');
 
-        // Grid dokumen
+        // Hitungan & banner hanya berdasarkan foto valid
         const items = getFiltered();
-        $('photo-count-label').textContent = `${items.length} foto ditampilkan`;
+        const countable = getCountableFiltered();
+        $('photo-count-label').textContent = `${countable.length} foto ditampilkan`;
         const banner = $('month-banner');
-        if (items.length > 0) {
+        if (countable.length > 0) {
           banner.classList.remove('hidden');
-          $('month-banner-text').textContent = getBannerTitle(items);
+          $('month-banner-text').textContent = getBannerTitle(countable);
         } else {
           banner.classList.add('hidden');
         }
@@ -654,7 +706,7 @@
           grid.innerHTML = `
             <div class="bg-white border border-dashed border-slate-300 rounded-2xl p-12 text-center">
               <h3 class="text-base font-semibold text-slate-900">Belum ada dokumentasi</h3>
-              <p class="text-sm text-slate-500 mt-1">Klik Input Dokumentasi atau hubungkan Google Sheets pada tombol Sheet.</p>
+              <p class="text-sm text-slate-500 mt-1">Status saat ini: <strong>0</strong>. Klik Input Dokumentasi atau hubungkan Google Sheets pada tombol Sheet.</p>
             </div>`;
           return;
         }
@@ -664,18 +716,36 @@
         grid.innerHTML = '';
 
         items.forEach((doc) => {
+          const isFailed = Boolean(failedPhotoUrls[doc.photo]);
           const card = document.createElement('button');
           card.type = 'button';
           card.draggable = true;
           card.className = 'group relative text-left bg-white border border-slate-200 hover:border-sky-400 rounded-xl overflow-hidden transition-all cursor-grab active:cursor-grabbing';
-          card.innerHTML = `
-            <div class="relative aspect-[4/3] bg-slate-50 flex items-center justify-center overflow-hidden pointer-events-none">
-              <img src="${esc(doc.photo)}" alt="${esc(doc.title)}" loading="lazy" referrerpolicy="no-referrer" class="max-w-full max-h-full object-contain group-hover:scale-[1.03] transition-transform" />
-              <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-slate-950/80 via-slate-950/45 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-                <p class="text-xs font-semibold text-white truncate">${esc(doc.title)}</p>
-                <p class="text-[11px] text-slate-200 truncate">${esc(formatMonthIndo(doc.date))}</p>
-              </div>
-            </div>`;
+
+          if (isFailed) {
+            card.innerHTML = `
+              <div class="relative aspect-[4/3] bg-slate-100 flex flex-col items-center justify-center p-4 text-center pointer-events-none">
+                <span class="text-xs font-medium text-slate-700 line-clamp-2">${esc(doc.title)}</span>
+                <span class="text-[11px] text-slate-400 mt-1">Foto gagal dimuat · tidak dihitung</span>
+              </div>`;
+          } else {
+            card.innerHTML = `
+              <div class="relative aspect-[4/3] bg-slate-50 flex items-center justify-center overflow-hidden pointer-events-none">
+                <img src="${esc(doc.photo)}" alt="${esc(doc.title)}" loading="lazy" referrerpolicy="no-referrer" class="max-w-full max-h-full object-contain group-hover:scale-[1.03] transition-transform" />
+                <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-slate-950/80 via-slate-950/45 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                  <p class="text-xs font-semibold text-white truncate">${esc(doc.title)}</p>
+                  <p class="text-[11px] text-slate-200 truncate">${esc(formatMonthIndo(doc.date))}</p>
+                </div>
+              </div>`;
+            const imgEl = card.querySelector('img');
+            imgEl.onerror = () => {
+              if (!failedPhotoUrls[doc.photo]) {
+                failedPhotoUrls[doc.photo] = true;
+                render();
+              }
+            };
+          }
+
           card.onclick = () => openDetail(doc.id);
           card.ondragstart = (e) => { draggedId = doc.id; e.dataTransfer.setData('text/plain', doc.id); };
           card.ondragend = () => { draggedId = null; };
@@ -717,25 +787,28 @@
           if (text.trimStart().startsWith('<')) throw new Error('Web App belum publik (Who has access: Anyone).');
           const json = JSON.parse(text);
           if (json.status !== 'success' || !Array.isArray(json.data)) throw new Error(json.message || 'Format respons tidak valid.');
-          const remote = json.data.map((item, idx) => ({
-            id: String(item.id || `doc-${Date.now()}-${idx}`),
-            category: String(item.category || 'Safety Talk').trim(),
-            title: String(item.title || 'Dokumentasi').trim(),
-            date: normalizeMonth(item.date),
-            location: String(item.location || '-').trim(),
-            reporter: String(item.reporter || '-').trim(),
-            status: String(item.status || 'Selesai').trim(),
-            description: String(item.description || '').trim(),
-            photo: normalizePhotoUrl(item.photo),
-          })).filter((d) => d.id);
+          const remote = json.data
+            .map((item, idx) => ({
+              id: String(item.id || `doc-${Date.now()}-${idx}`),
+              category: String(item.category || 'Safety Talk').trim(),
+              title: String(item.title || 'Dokumentasi').trim(),
+              date: normalizeMonth(item.date),
+              location: String(item.location || '-').trim(),
+              reporter: String(item.reporter || '-').trim(),
+              status: String(item.status || 'Selesai').trim(),
+              description: String(item.description || '').trim(),
+              photo: normalizePhotoUrl(item.photo),
+            }))
+            .filter((d) => d.id && hasDisplayablePhoto(d));
           const remoteIds = new Set(remote.map((d) => d.id));
-          const localOnly = documents.filter((d) => d.status === 'Tersimpan Lokal' && !remoteIds.has(d.id));
+          const localOnly = documents.filter((d) => d.status === 'Tersimpan Lokal' && !remoteIds.has(d.id) && hasDisplayablePhoto(d));
           documents = [...localOnly, ...remote];
           remote.forEach((d) => { if (d.category && !categories.includes(d.category)) categories.push(d.category); });
+          failedPhotoUrls = {};
           persist();
           setSyncUI('Terhubung Sheets', 'online');
           render();
-          if (showFeedback) showToast(`Sinkronisasi selesai (${remote.length} data).`);
+          if (showFeedback) showToast(`Sinkronisasi selesai (${remote.length} foto valid).`);
         } catch (err) {
           setSyncUI('Mode Lokal', 'error');
           if (showFeedback) showToast(err.message || 'Gagal sinkronisasi.', 'error');
@@ -802,7 +875,7 @@
       }
 
       function openLightbox(idx) {
-        const items = getFiltered();
+        const items = getCountableFiltered();
         if (idx < 0 || idx >= items.length) return;
         lightboxIdx = idx;
         zoomLevel = 1;
@@ -835,18 +908,31 @@
         renderUploadPreviews();
       }
 
+      // Hanya membuat lembar PDF dari foto yang valid (lembar kosong tidak dihitung)
       function buildPdfPages(items) {
-        const perPage = gridCols * (gridCols === 2 ? 2 : gridCols === 4 ? 3 : 3);
+        const valid = items.filter((d) => isCountable(d));
+        if (valid.length === 0) return [];
+        const rowsPerPage = gridCols === 2 ? 3 : gridCols === 4 ? 5 : 4;
+        const maxPerPage = gridCols * rowsPerPage;
+        const rawTotal = Math.ceil(valid.length / maxPerPage);
+        const perPage = Math.ceil(valid.length / rawTotal);
         const pages = [];
-        for (let i = 0; i < items.length; i += perPage) pages.push(items.slice(i, i + perPage));
+        for (let i = 0; i < rawTotal; i++) {
+          const slice = valid.slice(i * perPage, (i + 1) * perPage);
+          if (slice.length > 0) pages.push(slice);
+        }
         return pages;
       }
 
       function renderPdfPreview() {
-        const items = getFiltered();
-        if (items.length === 0) { showToast('Tidak ada foto untuk dicetak/PDF.', 'info'); return; }
+        const items = getCountableFiltered();
+        if (items.length === 0) {
+          showToast('Tidak ada foto valid untuk dicetak atau disimpan PDF (0 foto).', 'info');
+          return;
+        }
         const title = getBannerTitle(items);
         const pages = buildPdfPages(items);
+        $('pdf-summary').textContent = `${items.length} foto · ${pages.length} lembar A4`;
         const colCls = gridCols === 2 ? 'grid-cols-2' : gridCols === 4 ? 'grid-cols-4' : 'grid-cols-3';
         const html = pages.map((pg, idx) => `
           <div class="pdf-page bg-white shadow border border-slate-200 rounded-lg p-5 mx-auto max-w-[794px]">
@@ -870,14 +956,15 @@
       }
 
       async function downloadPdf() {
-        const items = getFiltered();
+        const items = getCountableFiltered();
+        const pages = buildPdfPages(items);
+        if (pages.length === 0) { showToast('0 foto valid untuk diunduh.', 'info'); return; }
         if (!window.jspdf || !window.jspdf.jsPDF) { window.print(); return; }
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         const title = getBannerTitle(items);
-        const pages = buildPdfPages(items);
         const cols = gridCols;
-        const rows = gridCols === 2 ? 2 : 3;
+        const rows = gridCols === 2 ? 3 : gridCols === 4 ? 5 : 4;
         const margin = 10, gap = 4, headerH = 14;
         const usableW = 210 - margin * 2;
         const usableH = 297 - margin * 2 - headerH - 4;
@@ -1074,13 +1161,19 @@
         if (doc) requestDelete(doc);
       };
       $('detail-img').onclick = () => {
-        const idx = getFiltered().findIndex((d) => d.id === activeDetailId);
+        const idx = getCountableFiltered().findIndex((d) => d.id === activeDetailId);
         if (idx >= 0) openLightbox(idx);
       };
       $('btn-detail-zoom').onclick = $('detail-img').onclick;
 
-      $('btn-lb-prev').onclick = () => openLightbox((lightboxIdx - 1 + getFiltered().length) % getFiltered().length);
-      $('btn-lb-next').onclick = () => openLightbox((lightboxIdx + 1) % getFiltered().length);
+      $('btn-lb-prev').onclick = () => {
+        const list = getCountableFiltered();
+        if (list.length > 0) openLightbox((lightboxIdx - 1 + list.length) % list.length);
+      };
+      $('btn-lb-next').onclick = () => {
+        const list = getCountableFiltered();
+        if (list.length > 0) openLightbox((lightboxIdx + 1) % list.length);
+      };
       $('btn-zoom-in').onclick = () => { zoomLevel = Math.min(3, zoomLevel + 0.25); $('lightbox-img').style.transform = `scale(${zoomLevel})`; $('zoom-label').textContent = `${Math.round(zoomLevel * 100)}%`; };
       $('btn-zoom-out').onclick = () => { zoomLevel = Math.max(0.5, zoomLevel - 0.25); $('lightbox-img').style.transform = `scale(${zoomLevel})`; $('zoom-label').textContent = `${Math.round(zoomLevel * 100)}%`; };
 
