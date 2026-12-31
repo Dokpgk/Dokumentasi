@@ -90,16 +90,68 @@ export function formatDateIndo(dateStr: string): string {
   return dateStr;
 }
 
+const UPLOADED_RASTER_DATA_URL_RE =
+  /^data:image\/(?:jpeg|jpg|png|webp|gif|bmp|avif|heic|heif);base64,[a-z0-9+/=]+$/i;
+
+function isGoogleHostedImageUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'drive.google.com') {
+      return (
+        /\/file\/d\/[a-zA-Z0-9_-]+/.test(parsed.pathname) ||
+        (['/open', '/uc', '/thumbnail'].includes(parsed.pathname) &&
+          Boolean(parsed.searchParams.get('id')))
+      );
+    }
+    return host === 'googleusercontent.com' || host.endsWith('.googleusercontent.com');
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Converts common Google Drive viewer/share links into direct embeddable image URLs.
+ * Checks whether a URL represents a real photo uploaded through the app
+ * (local raster upload data/blob URL or Google Drive uploaded image URL).
+ */
+export function isUploadedPhotoUrl(rawUrl: string): boolean {
+  if (typeof rawUrl !== 'string') return false;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return false;
+  const lower = trimmed.toLowerCase();
+
+  if (lower.startsWith('data:')) {
+    return UPLOADED_RASTER_DATA_URL_RE.test(trimmed.replace(/\s+/g, ''));
+  }
+
+  if (lower.startsWith('blob:')) {
+    return trimmed.length > 5;
+  }
+
+  return isGoogleHostedImageUrl(trimmed);
+}
+
+/**
+ * Converts common Google Drive viewer/share links into direct embeddable image URLs
+ * and discards non-upload URLs (placeholders, SVGs, arbitrary external links).
  */
 export function normalizePhotoUrl(rawUrl: string): string {
   const url = rawUrl.trim();
   if (!url) return '';
 
-  // Keep data URLs and blob URLs untouched
-  if (url.startsWith('data:') || url.startsWith('blob:')) {
-    return url;
+  const lower = url.toLowerCase();
+
+  // Keep valid uploaded raster data URLs and blob URLs untouched
+  if (lower.startsWith('data:')) {
+    return UPLOADED_RASTER_DATA_URL_RE.test(url.replace(/\s+/g, '')) ? url : '';
+  }
+  if (lower.startsWith('blob:')) {
+    return url.length > 5 ? url : '';
+  }
+
+  if (!isGoogleHostedImageUrl(url)) {
+    return '';
   }
 
   // Match https://drive.google.com/file/d/<ID>/view...
@@ -110,16 +162,12 @@ export function normalizePhotoUrl(rawUrl: string): string {
 
   // Match https://drive.google.com/open?id=<ID> or uc?id=<ID> or uc?export=view&id=<ID>
   const queryMatch = url.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/);
-  if (queryMatch?.[1] && !url.includes('drive.google.com/thumbnail?')) {
+  if (queryMatch?.[1]) {
     return `https://drive.google.com/thumbnail?id=${queryMatch[1]}&sz=w1200`;
   }
 
-  // Match bare googleusercontent or https/http URLs
-  if (url.startsWith('https://') || url.startsWith('http://') || url.startsWith('/')) {
-    return url;
-  }
-
-  return '';
+  // Keep direct Google Drive CDN (googleusercontent.com) URLs
+  return url;
 }
 
 export function isValidScriptUrl(url: string): boolean {
@@ -169,33 +217,11 @@ export function normalizeDocRecord(raw: unknown, idx = 0): DocumentItem {
 }
 
 export function hasDisplayablePhoto(doc: DocumentItem | null | undefined): boolean {
-  if (!doc || typeof doc.photo !== 'string') return false;
-  const trimmed = doc.photo.trim();
-  if (!trimmed) return false;
-  const lower = trimmed.toLowerCase();
-  if (
-    lower === '-' ||
-    lower === '0' ||
-    lower === 'false' ||
-    lower === 'null' ||
-    lower === 'undefined' ||
-    lower === 'none' ||
-    lower === 'n/a' ||
-    lower === 'kosong' ||
-    lower.includes('placehold.co') ||
-    lower.includes('via.placeholder.com') ||
-    lower.includes('dummyimage.com') ||
-    (lower.startsWith('data:image/svg+xml') && lower.includes('contoh%20lokal'))
-  ) {
+  if (!doc || typeof doc !== 'object') return false;
+  if (typeof doc.id === 'string' && doc.id.trim().toLowerCase().startsWith('sample-')) {
     return false;
   }
-  return (
-    lower.startsWith('data:image/') ||
-    lower.startsWith('blob:') ||
-    lower.startsWith('https://') ||
-    lower.startsWith('http://') ||
-    lower.startsWith('/')
-  );
+  return isUploadedPhotoUrl(doc.photo);
 }
 
 export function formatFileSize(bytes: number): string {
