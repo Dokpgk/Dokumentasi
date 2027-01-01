@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dokumentasi Sampur</title>
-  <meta name="description" content="Aplikasi dokumentasi pengawasan dan operasional lapangan dengan manajemen kategori, sinkronisasi Google Sheets, hapus foto duplikat, dan ekspor PDF A4." />
+  <meta name="description" content="Aplikasi dokumentasi pengawasan dan operasional lapangan dengan manajemen kategori, sinkronisasi Google Sheets, dan ekspor PDF A4." />
   <meta name="theme-color" content="#0c4a6e" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c4a6e'/%3E%3Cpath d='M16 40h32v6H16zM32 18c-8.8 0-16 6.7-16 15v5h32v-5c0-8.3-7.2-15-16-15zm-3 3h6v10h-6z' fill='%23fbbf24'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -83,7 +83,7 @@
       }
     }
   </style>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body class="min-h-screen flex flex-col">
 
   <!-- App Shell -->
@@ -95,7 +95,9 @@
           <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button id="btn-brand-login" type="button" title="Login Admin" aria-label="Login Admin"
               class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky-800 hover:bg-sky-700 text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer">
-              <i id="brand-icon" data-lucide="hard-hat" class="w-4.5 h-4.5 sm:w-5 sm:h-5 text-amber-300"></i>
+              <span id="brand-icon-wrap" class="inline-flex items-center justify-center">
+                <i data-lucide="hard-hat" class="w-4.5 h-4.5 sm:w-5 sm:h-5 text-amber-300"></i>
+              </span>
             </button>
             <div class="min-w-0">
               <button id="btn-title-login" type="button" class="text-left block max-w-full rounded cursor-pointer">
@@ -118,7 +120,9 @@
           <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button id="btn-sync" type="button" aria-label="Sinkronkan data dari Google Sheets" title="Sinkronkan data dari Google Sheets"
               class="inline-flex items-center justify-center gap-1.5 w-10 h-10 sm:w-auto sm:px-3 rounded-lg text-xs font-medium text-sky-50 bg-sky-800/80 hover:bg-sky-700 disabled:opacity-60 border border-sky-700/80 transition-colors whitespace-nowrap shrink-0 cursor-pointer">
-              <i id="sync-icon" data-lucide="refresh-cw" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+              <span id="sync-icon-wrap" class="inline-flex items-center justify-center">
+                <i data-lucide="refresh-cw" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+              </span>
               <span class="hidden md:inline">Sinkron</span>
             </button>
             <button id="btn-sheet-config" type="button" aria-label="Pengaturan Google Sheets" title="Pengaturan URL Google Sheets (Apps Script)"
@@ -156,7 +160,9 @@
             <div class="hidden lg:flex mt-4 pt-3 border-t border-slate-100 px-2 items-center justify-between text-xs text-slate-500">
               <span class="truncate">Seret foto untuk pindah kategori</span>
               <button id="btn-sidebar-login" type="button" title="Login Admin" class="text-slate-400 hover:text-sky-700 transition-colors shrink-0 ml-2 cursor-pointer">
-                <i id="sidebar-shield-icon" data-lucide="shield" class="w-3.5 h-3.5"></i>
+                <span id="sidebar-shield-wrap" class="inline-flex items-center justify-center">
+                  <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+                </span>
               </button>
             </div>
           </div>
@@ -190,12 +196,6 @@
                     <option value="">Semua Bulan</option>
                   </select>
                 </label>
-
-                <button id="btn-open-duplicate" type="button" aria-label="Cek dan hapus foto duplikat" title="Cek dan hapus foto duplikat"
-                  class="inline-flex items-center justify-center gap-1.5 w-10 h-10 sm:w-auto sm:px-3 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer">
-                  <i data-lucide="copy-check" class="w-3.5 h-3.5 text-amber-600"></i>
-                  <span class="hidden sm:inline">Duplikat</span>
-                </button>
 
                 <button id="btn-open-pdf" type="button"
                   class="inline-flex items-center justify-center gap-1.5 h-10 px-3 sm:px-3.5 rounded-lg text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer">
@@ -278,15 +278,6 @@
         inputOpen: false,
         inputPhotos: [],
         pdfPreviewOpen: false,
-        duplicateOpen: false,
-        dupScope: 'all',
-        dupVisualHashes: {},
-        dupIsScanning: false,
-        dupSkippedVisualCount: 0,
-        dupExcludedIds: {},
-        dupIsDeleting: false,
-        dupProgress: null,
-        dupScanToken: 0,
         loginOpen: false,
         manageCategoriesOpen: false,
         sheetConfigOpen: false,
@@ -512,15 +503,20 @@
           if (saved) {
             const parsed = JSON.parse(saved);
             if (Array.isArray(parsed)) {
-              return parsed
-                .filter((item) => {
-                  if (!item || typeof item !== 'object') return false;
-                  if (item.isSample === true) return false;
-                  if (typeof item.id === 'string' && item.id.trim().toLowerCase().startsWith('sample-')) return false;
-                  return true;
-                })
-                .map((item, idx) => normalizeDocRecord(item, idx))
-                .filter((doc) => hasDisplayablePhoto(doc));
+              const seenIds = new Set();
+              const cleaned = [];
+              for (let idx = 0; idx < parsed.length; idx++) {
+                const item = parsed[idx];
+                if (!item || typeof item !== 'object') continue;
+                if (item.isSample === true) continue;
+                if (typeof item.id === 'string' && item.id.trim().toLowerCase().startsWith('sample-')) continue;
+                const doc = normalizeDocRecord(item, idx);
+                if (!doc.id || !hasDisplayablePhoto(doc) || seenIds.has(doc.id)) continue;
+                seenIds.add(doc.id);
+                const isRemoteUrl = /^https?:\/\//i.test(doc.photo);
+                cleaned.push(isRemoteUrl && doc.status === 'Tersimpan Lokal' ? { ...doc, status: 'Tersimpan' } : doc);
+              }
+              return cleaned;
             }
           }
         } catch {}
@@ -599,164 +595,6 @@
       }
 
       // ============================================================
-      // DUPLICATE DETECTION (Exact ID/Data + Optional 64-bit dHash)
-      // ============================================================
-      function extractDriveFileId(rawUrl) {
-        if (!rawUrl || typeof rawUrl !== 'string') return '';
-        const url = rawUrl.trim();
-        const fileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
-        if (fileMatch && fileMatch[1]) return fileMatch[1];
-        const queryMatch = url.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/);
-        if (queryMatch && queryMatch[1]) return queryMatch[1];
-        return '';
-      }
-
-      function getPhotoDedupeKey(rawUrl) {
-        const url = String(rawUrl || '').trim();
-        if (!url) return '';
-        const driveId = extractDriveFileId(url);
-        if (driveId) return `drive:${driveId}`;
-        if (url.toLowerCase().startsWith('data:')) return `data:${url.replace(/\s+/g, '')}`;
-        return `url:${url}`;
-      }
-
-      function computeImageDHash(url) {
-        return new Promise((resolve) => {
-          if (!url) return resolve(null);
-          const img = new Image();
-          img.crossOrigin = 'anonymous';
-          img.referrerPolicy = 'no-referrer';
-          let settled = false;
-          const finish = (val) => {
-            if (settled) return;
-            settled = true;
-            window.clearTimeout(timer);
-            resolve(val);
-          };
-          const timer = window.setTimeout(() => finish(null), 8000);
-          img.onload = () => {
-            try {
-              const w = 9, h = 8;
-              const canvas = document.createElement('canvas');
-              canvas.width = w;
-              canvas.height = h;
-              const ctx = canvas.getContext('2d');
-              if (!ctx) return finish(null);
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, w, h);
-              ctx.drawImage(img, 0, 0, w, h);
-              const data = ctx.getImageData(0, 0, w, h).data;
-              const gray = [];
-              for (let i = 0; i < data.length; i += 4) {
-                gray.push(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
-              }
-              let bits = '';
-              for (let y = 0; y < h; y++) {
-                for (let x = 0; x < w - 1; x++) {
-                  bits += gray[y * w + x] < gray[y * w + x + 1] ? '1' : '0';
-                }
-              }
-              let hex = '';
-              for (let i = 0; i < 64; i += 4) {
-                hex += parseInt(bits.slice(i, i + 4), 2).toString(16);
-              }
-              finish(hex);
-            } catch {
-              finish(null);
-            }
-          };
-          img.onerror = () => finish(null);
-          img.src = url;
-        });
-      }
-
-      function hammingDistanceHex64(a, b) {
-        if (!a || !b || a.length !== b.length) return 64;
-        let dist = 0;
-        for (let i = 0; i < a.length; i++) {
-          let x = parseInt(a[i], 16) ^ parseInt(b[i], 16);
-          while (x > 0) {
-            dist += x & 1;
-            x >>= 1;
-          }
-        }
-        return dist;
-      }
-
-      function findDuplicateGroups(docs, visualHashes) {
-        const valid = docs.filter((d) => hasDisplayablePhoto(d));
-        const n = valid.length;
-        if (n < 2) return [];
-        const parent = Array.from({ length: n }, (_, i) => i);
-        const reasonMap = new Map();
-
-        const find = (x) => {
-          while (parent[x] !== x) {
-            parent[x] = parent[parent[x]];
-            x = parent[x];
-          }
-          return x;
-        };
-
-        const union = (a, b, reason) => {
-          const ra = find(a);
-          const rb = find(b);
-          if (ra === rb) return;
-          const root = Math.min(ra, rb);
-          const other = Math.max(ra, rb);
-          parent[other] = root;
-          const prev = reasonMap.get(String(root));
-          reasonMap.set(String(root), prev === 'exact' || reason === 'exact' ? 'exact' : 'visual');
-        };
-
-        const firstByKey = new Map();
-        for (let i = 0; i < n; i++) {
-          const key = getPhotoDedupeKey(valid[i].photo);
-          if (!key) continue;
-          if (firstByKey.has(key)) {
-            union(firstByKey.get(key), i, 'exact');
-          } else {
-            firstByKey.set(key, i);
-          }
-        }
-
-        for (let i = 0; i < n; i++) {
-          const hi = visualHashes[valid[i].id];
-          if (!hi) continue;
-          for (let j = i + 1; j < n; j++) {
-            if (find(i) === find(j)) continue;
-            const hj = visualHashes[valid[j].id];
-            if (!hj) continue;
-            if (hammingDistanceHex64(hi, hj) <= 2) {
-              union(i, j, 'visual');
-            }
-          }
-        }
-
-        const buckets = new Map();
-        for (let i = 0; i < n; i++) {
-          const r = find(i);
-          if (!buckets.has(r)) buckets.set(r, []);
-          buckets.get(r).push(i);
-        }
-
-        const groups = [];
-        buckets.forEach((indices, root) => {
-          if (indices.length < 2) return;
-          indices.sort((a, b) => a - b);
-          const keep = valid[indices[0]];
-          const duplicates = indices.slice(1).map((idx) => valid[idx]);
-          groups.push({
-            key: `${keep.id}-${duplicates.length}`,
-            reason: reasonMap.get(String(root)) || 'exact',
-            keep,
-            duplicates,
-          });
-        });
-        return groups;
-      }
-
-      // ============================================================
       // GOOGLE SHEETS API
       // ============================================================
       async function fetchWithTimeout(url, init, timeoutMs = REQUEST_TIMEOUT_MS) {
@@ -794,15 +632,21 @@
           if (!json || json.status !== 'success' || !Array.isArray(json.data)) {
             return { ok: false, documents: [], error: (json && json.message) || 'Format respons doGet tidak valid.' };
           }
-          const docs = json.data
-            .filter((item) => {
-              if (!item || typeof item !== 'object') return false;
-              if (item.isSample === true) return false;
-              if (typeof item.id === 'string' && item.id.trim().toLowerCase().startsWith('sample-')) return false;
-              return true;
-            })
-            .map((item, idx) => normalizeDocRecord(item, idx))
-            .filter((item) => Boolean(item.id) && hasDisplayablePhoto(item));
+          const seenIds = new Set();
+          const docs = [];
+          for (let idx = 0; idx < json.data.length; idx++) {
+            const item = json.data[idx];
+            if (!item || typeof item !== 'object') continue;
+            if (item.isSample === true) continue;
+            if (typeof item.id === 'string' && item.id.trim().toLowerCase().startsWith('sample-')) continue;
+            const doc = normalizeDocRecord(item, idx);
+            if (!doc.id || !hasDisplayablePhoto(doc) || seenIds.has(doc.id)) continue;
+            seenIds.add(doc.id);
+            docs.push({
+              ...doc,
+              status: !doc.status || doc.status === 'Tersimpan Lokal' ? 'Tersimpan' : doc.status,
+            });
+          }
           return { ok: true, documents: docs };
         } catch (err) {
           const msg = err && err.name === 'AbortError'
@@ -812,7 +656,7 @@
         }
       }
 
-      async function postSheetAction(scriptUrl, payload) {
+      async function postSheetAction(scriptUrl, payload, allowNoCorsFallback = true) {
         const urlErr = getScriptUrlValidationError(scriptUrl);
         if (!scriptUrl.trim() || urlErr) {
           return { ok: false, error: urlErr || 'URL Web App Google Sheets belum diatur.' };
@@ -839,12 +683,16 @@
             return { ok: false, error: 'Respons server bukan JSON valid.' };
           }
           if (!result || result.status !== 'success') {
-            return { ok: false, error: (result && result.message) || 'Server mengembalikan kesalahan.' };
+            return {
+              ok: false,
+              notFound: Boolean(result && (result.notFound === true || result.message === 'Data tidak ditemukan.')),
+              error: (result && result.message) || 'Server mengembalikan kesalahan.',
+            };
           }
           return { ok: true, photo: result.photo ? normalizePhotoUrl(String(result.photo)) : undefined };
         } catch (err) {
           const msg = err && err.message ? err.message : String(err);
-          if (msg.includes('Failed to fetch')) {
+          if (allowNoCorsFallback && msg.includes('Failed to fetch')) {
             try {
               await fetch(scriptUrl, {
                 method: 'POST',
@@ -869,6 +717,7 @@
           state.syncLabel = 'Mode Lokal';
           state.syncTone = 'local';
           renderHeader();
+          lucide.createIcons();
           if (showFeedback) showToast('URL Google Sheets kosong. Berjalan dalam Mode Lokal.', 'info');
           return;
         }
@@ -876,6 +725,7 @@
           state.syncLabel = 'Offline · Mode Lokal';
           state.syncTone = 'local';
           renderHeader();
+          lucide.createIcons();
           if (showFeedback) showToast('Perangkat sedang offline. Akan sinkron otomatis saat online.', 'info');
           return;
         }
@@ -888,24 +738,10 @@
         }
         renderHeader();
         if (state.documents.length === 0) renderGrid();
+        lucide.createIcons();
 
         try {
-          // Push unsynced local uploads first
-          const pendingLocal = state.documents.filter((d) => d.status === 'Tersimpan Lokal' && hasDisplayablePhoto(d));
-          const promotedById = new Map();
-          for (const localDoc of pendingLocal) {
-            const pushRes = await postSheetAction(trimmedUrl, { action: 'add', data: localDoc });
-            if (pushRes.ok && !pushRes.queuedLocal) {
-              promotedById.set(localDoc.id, { photo: pushRes.photo });
-            }
-          }
-          if (promotedById.size > 0) {
-            state.documents = state.documents.map((d) => {
-              const p = promotedById.get(d.id);
-              return p ? { ...d, status: 'Tersimpan', photo: p.photo || d.photo } : d;
-            });
-          }
-
+          // 1. Fetch remote list FIRST so we never re-upload IDs that already exist on Sheets
           const res = await listDocumentsFromSheet(trimmedUrl);
           if (!res.ok) {
             state.syncLabel = 'Mode Lokal';
@@ -916,13 +752,44 @@
 
           const remoteDocs = res.documents.filter((d) => hasDisplayablePhoto(d));
           const remoteIds = new Set(remoteDocs.map((d) => d.id));
-          const unsyncedLocal = state.documents.filter(
-            (d) => d.status === 'Tersimpan Lokal' && !remoteIds.has(d.id) && !promotedById.has(d.id) && hasDisplayablePhoto(d)
+
+          // 2. Only push genuinely unsynced LOCAL data-URL photos not already on Sheets
+          const pendingLocal = state.documents.filter(
+            (d) =>
+              d.status === 'Tersimpan Lokal' &&
+              !remoteIds.has(d.id) &&
+              String(d.photo || '').trim().toLowerCase().startsWith('data:image/') &&
+              hasDisplayablePhoto(d)
           );
-          state.documents = [...unsyncedLocal, ...remoteDocs];
+          const newlyUploaded = [];
+          for (const localDoc of pendingLocal) {
+            const pushRes = await postSheetAction(trimmedUrl, { action: 'add', data: { ...localDoc, status: 'Tersimpan' } });
+            if (pushRes.ok && !pushRes.queuedLocal) {
+              newlyUploaded.push({ ...localDoc, status: 'Tersimpan', photo: pushRes.photo || localDoc.photo });
+              remoteIds.add(localDoc.id);
+            }
+          }
+
+          const combinedRemote = [...newlyUploaded, ...remoteDocs];
+          const combinedRemoteIds = new Set(combinedRemote.map((d) => d.id));
+          const stillPendingLocal = state.documents.filter(
+            (d) =>
+              d.status === 'Tersimpan Lokal' &&
+              !combinedRemoteIds.has(d.id) &&
+              String(d.photo || '').trim().toLowerCase().startsWith('data:image/') &&
+              hasDisplayablePhoto(d)
+          );
+          const merged = [];
+          const seen = new Set();
+          for (const item of [...stillPendingLocal, ...combinedRemote]) {
+            if (!item.id || seen.has(item.id)) continue;
+            seen.add(item.id);
+            merged.push(item);
+          }
+          state.documents = merged;
 
           let catChanged = false;
-          remoteDocs.forEach((doc) => {
+          combinedRemote.forEach((doc) => {
             if (doc.category && !state.categories.includes(doc.category)) {
               state.categories.push(doc.category);
               catChanged = true;
@@ -936,7 +803,7 @@
           state.syncTone = 'online';
 
           if (showFeedback) {
-            showToast(`Sinkronisasi selesai (${remoteDocs.length} foto upload dari Sheets).`, 'success');
+            showToast(`Sinkronisasi selesai (${combinedRemote.length} foto unik dari Sheets).`, 'success');
           }
         } finally {
           state.isSyncing = false;
@@ -1060,22 +927,20 @@
             : 'text-sky-100/90';
 
         document.getElementById('admin-badge-header').classList.toggle('hidden', !state.isAdmin);
-        const brandIcon = document.getElementById('brand-icon');
-        brandIcon.setAttribute('data-lucide', state.isAdmin ? 'shield-check' : 'hard-hat');
-        brandIcon.className = `w-4.5 h-4.5 sm:w-5 sm:h-5 ${state.isAdmin ? 'text-emerald-300' : 'text-amber-300'}`;
+        document.getElementById('brand-icon-wrap').innerHTML =
+          `<i data-lucide="${state.isAdmin ? 'shield-check' : 'hard-hat'}" class="w-4.5 h-4.5 sm:w-5 sm:h-5 ${state.isAdmin ? 'text-emerald-300' : 'text-amber-300'}"></i>`;
 
-        const syncBtn = document.getElementById('btn-sync');
-        syncBtn.disabled = state.isSyncing;
-        const syncIcon = document.getElementById('sync-icon');
-        syncIcon.className = `w-4 h-4 sm:w-3.5 sm:h-3.5 ${state.isSyncing ? 'animate-spin' : ''}`;
+        document.getElementById('btn-sync').disabled = state.isSyncing;
+        document.getElementById('sync-icon-wrap').innerHTML =
+          `<i data-lucide="refresh-cw" class="w-4 h-4 sm:w-3.5 sm:h-3.5 ${state.isSyncing ? 'animate-spin' : ''}"></i>`;
       }
 
       function renderSidebar() {
         const nav = document.getElementById('sidebar-nav');
         const counts = getCountsByCategory();
         document.getElementById('btn-edit-cat-desktop').classList.toggle('hidden', !state.isAdmin);
-        const shieldIcon = document.getElementById('sidebar-shield-icon');
-        shieldIcon.className = `w-3.5 h-3.5 ${state.isAdmin ? 'text-emerald-600' : ''}`;
+        document.getElementById('sidebar-shield-wrap').innerHTML =
+          `<i data-lucide="shield" class="w-3.5 h-3.5 ${state.isAdmin ? 'text-emerald-600' : ''}"></i>`;
 
         const itemsHtml = state.categories.map((cat) => {
           const style = getCategoryStyle(cat);
@@ -1365,84 +1230,73 @@
         renderModal();
       }
 
-      function startDuplicateScan() {
-        const token = ++state.dupScanToken;
-        const scopedDocs = state.documents.filter((d) => {
-          if (!hasDisplayablePhoto(d)) return false;
-          return state.dupScope === 'category' ? d.category === state.currentCategory : true;
-        });
-        const toHash = scopedDocs.filter((d) => !(d.id in state.dupVisualHashes));
-        if (toHash.length === 0) {
-          state.dupIsScanning = false;
-          if (state.duplicateOpen) renderModal();
-          return;
+      async function clearAllDocumentsInSheet(scriptUrl, knownIds) {
+        const res = await postSheetAction(scriptUrl, { action: 'clear_all' }, false);
+        if (res.ok) {
+          return { ok: true, deletedCount: knownIds.length, failedCount: 0, queuedLocal: res.queuedLocal };
         }
-        state.dupIsScanning = true;
-        if (state.duplicateOpen) renderModal();
-
-        (async () => {
-          let failed = 0;
-          const batchSize = 4;
-          for (let i = 0; i < toHash.length; i += batchSize) {
-            if (token !== state.dupScanToken || !state.duplicateOpen) return;
-            const batch = toHash.slice(i, i + batchSize);
-            const results = await Promise.all(batch.map(async (doc) => ({ id: doc.id, hash: await computeImageDHash(doc.photo) })));
-            results.forEach(({ id, hash }) => {
-              if (hash) state.dupVisualHashes[id] = hash;
-              else failed += 1;
-            });
-          }
-          if (token !== state.dupScanToken || !state.duplicateOpen) return;
-          state.dupSkippedVisualCount = failed;
-          state.dupIsScanning = false;
-          renderModal();
-        })();
+        const errMsg = res.error || '';
+        const unsupportedAction = /action tidak didukung|action tidak dikenal|unknown action/i.test(errMsg);
+        if (!unsupportedAction) {
+          return { ok: false, deletedCount: 0, failedCount: knownIds.length, error: errMsg || 'Gagal menghapus semua foto di Google Sheets.' };
+        }
+        return {
+          ok: false,
+          deletedCount: 0,
+          failedCount: knownIds.length,
+          error: 'Versi Code.gs di Google Apps Script belum mendukung Hapus Semua. Klik "Salin Code.gs", perbarui & deploy ulang sebagai Versi baru (atau jalankan fungsi hapusSemuaFoto).',
+        };
       }
 
-      async function deleteSelectedDuplicates(docsToDelete) {
-        if (!docsToDelete.length || state.dupIsDeleting) return;
-        state.dupIsDeleting = true;
-        state.dupProgress = { done: 0, total: docsToDelete.length };
-        state.isSubmitting = true;
-        renderModal();
-
+      function requestClearAllDocuments() {
         const trimmedUrl = state.scriptUrl.trim();
-        const canRemote = Boolean(trimmedUrl) && navigator.onLine !== false;
-        const idsToRemove = new Set(docsToDelete.map((d) => d.id));
-        let remoteFailed = 0;
-
-        try {
-          for (let i = 0; i < docsToDelete.length; i++) {
-            const doc = docsToDelete[i];
-            if (canRemote && doc.status !== 'Tersimpan Lokal') {
-              const res = await postSheetAction(trimmedUrl, { action: 'delete', id: doc.id });
-              if (!res.ok) remoteFailed += 1;
+        const total = state.documents.length;
+        state.confirmAction = {
+          title: 'Hapus Semua Foto?',
+          description: trimmedUrl
+            ? `Semua ${total > 0 ? `${total} foto` : 'foto'} akan dihapus dari aplikasi dan Google Sheets (termasuk file foto terkait di Google Drive) untuk mulai dari awal. Tindakan ini tidak dapat dibatalkan.`
+            : `Semua ${total > 0 ? `${total} foto` : 'foto'} di penyimpanan lokal browser akan dihapus untuk mulai dari awal. Tindakan ini tidak dapat dibatalkan.`,
+          confirmLabel: 'Ya, Hapus Semua',
+          tone: 'danger',
+          execute: async () => {
+            if (trimmedUrl && navigator.onLine === false) {
+              showToast('Perangkat sedang offline. Hubungkan internet terlebih dahulu agar foto di Google Sheets juga terhapus.', 'error');
+              return;
             }
-            state.dupProgress = { done: i + 1, total: docsToDelete.length };
-            const progEl = document.getElementById('dup-progress-text');
-            if (progEl) progEl.textContent = `Menghapus ${state.dupProgress.done} / ${state.dupProgress.total} foto...`;
+            state.isSubmitting = true;
+            try {
+              if (trimmedUrl) {
+                const knownIds = state.documents.map((d) => d.id).filter(Boolean);
+                const res = await clearAllDocumentsInSheet(trimmedUrl, knownIds);
+                if (!res.ok) {
+                  showToast(res.error || 'Gagal menghapus semua foto di Google Sheets. Perbarui & deploy ulang Code.gs terbaru.', 'error');
+                  return;
+                }
+              }
+              state.documents = [];
+              safeStorageSet(STORAGE_KEY, '[]');
+              state.selectedMonth = '';
+              state.searchQuery = '';
+              state.failedPhotoUrls = {};
+              state.activeDetailId = null;
+              state.lightboxIndex = -1;
+              state.loginOpen = false;
+              state.sheetConfigOpen = false;
+              const searchEl = document.getElementById('search-input');
+              if (searchEl) searchEl.value = '';
+              showToast(
+                trimmedUrl
+                  ? 'Semua foto telah dihapus. Aplikasi siap dimulai dari awal.'
+                  : 'Semua foto lokal telah dihapus. Aplikasi siap dimulai dari awal.',
+                'success'
+              );
+              renderAll();
+            } finally {
+              state.isSubmitting = false;
+            }
           }
-
-          state.documents = state.documents.filter((d) => !idsToRemove.has(d.id));
-          saveDocuments();
-          state.dupExcludedIds = {};
-          if (state.activeDetailId && idsToRemove.has(state.activeDetailId)) state.activeDetailId = null;
-          state.lightboxIndex = -1;
-
-          if (canRemote && remoteFailed > 0) {
-            showToast(`${docsToDelete.length} foto duplikat dihapus lokal (${remoteFailed} gagal di Sheets).`, 'info');
-          } else if (trimmedUrl && !canRemote) {
-            showToast(`${docsToDelete.length} foto duplikat dihapus lokal. Cek ulang saat online.`, 'info');
-          } else {
-            showToast(`${docsToDelete.length} foto duplikat berhasil dihapus.`, 'success');
-          }
-        } finally {
-          state.dupIsDeleting = false;
-          state.dupProgress = null;
-          state.isSubmitting = false;
-          renderAll();
-          renderModal();
-        }
+        };
+        renderModal();
       }
 
       // ============================================================
@@ -1511,117 +1365,6 @@
                     </button>
                   </div>
                 </form>
-              </div>
-            </div>
-          `;
-        }
-
-        // Duplicate Modal
-        if (state.duplicateOpen) {
-          const scopedDocs = state.documents.filter((d) => {
-            if (!hasDisplayablePhoto(d)) return false;
-            return state.dupScope === 'category' ? d.category === state.currentCategory : true;
-          });
-          const groups = findDuplicateGroups(scopedDocs, state.dupVisualHashes);
-          const allDupDocs = groups.flatMap((g) => g.duplicates);
-          const selectedToDelete = allDupDocs.filter((d) => !state.dupExcludedIds[d.id]);
-
-          html += `
-            <div class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-[2px]">
-              <div role="dialog" aria-modal="true" class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92dvh] flex flex-col overflow-hidden modal-enter">
-                <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 shrink-0">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                      <i data-lucide="copy-check" class="w-4.5 h-4.5"></i>
-                    </div>
-                    <div class="min-w-0">
-                      <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">Hapus Foto Duplikat</h3>
-                      <p class="text-xs text-slate-500 tabular-nums truncate">${scopedDocs.length} foto dipindai · ${allDupDocs.length} duplikat ditemukan</p>
-                    </div>
-                  </div>
-                  <button type="button" id="btn-close-modal" ${state.dupIsDeleting ? 'disabled' : ''} class="w-9 h-9 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center shrink-0 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 bg-slate-50 border-b border-slate-200 shrink-0">
-                  <div class="inline-flex items-center gap-0.5 p-1 bg-slate-200/70 rounded-lg">
-                    <button type="button" data-scope="all" ${state.dupIsDeleting ? 'disabled' : ''} class="dup-scope-btn px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${state.dupScope === 'all' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">Semua Kategori</button>
-                    <button type="button" data-scope="category" ${state.dupIsDeleting ? 'disabled' : ''} class="dup-scope-btn px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer ${state.dupScope === 'category' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">${escapeHtml(state.currentCategory)}</button>
-                  </div>
-                  <div class="flex items-center gap-3 text-xs">
-                    ${state.dupIsScanning ? `<span class="inline-flex items-center gap-1.5 text-sky-700 font-medium"><i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>Memindai kemiripan...</span>` : ''}
-                    ${allDupDocs.length > 0 && !state.dupIsDeleting ? `
-                      <div class="flex items-center gap-2.5">
-                        <button type="button" id="btn-dup-select-all" class="font-semibold text-sky-700 hover:text-sky-900 cursor-pointer">Pilih Semua</button>
-                        <span class="text-slate-300">|</span>
-                        <button type="button" id="btn-dup-clear-all" class="font-medium text-slate-600 hover:text-slate-900 cursor-pointer">Batal Pilih</button>
-                      </div>
-                    ` : ''}
-                  </div>
-                </div>
-
-                <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
-                  ${groups.length === 0 ? `
-                    <div class="py-10 px-4 text-center">
-                      <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
-                        <i data-lucide="${state.dupIsScanning ? 'loader-2' : 'check'}" class="w-6 h-6 ${state.dupIsScanning ? 'animate-spin text-sky-600' : ''}"></i>
-                      </div>
-                      <h4 class="text-sm sm:text-base font-semibold text-slate-900">${state.dupIsScanning ? 'Sedang memeriksa foto duplikat...' : 'Tidak ada foto duplikat'}</h4>
-                      <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto">${state.dupIsScanning ? 'Membandingkan ID file, data foto, dan kemiripan visual.' : 'Semua foto upload pada cakupan ini terlihat unik.'}</p>
-                      ${!state.dupIsScanning && state.dupSkippedVisualCount > 0 ? `<p class="text-[11px] text-slate-400 mt-3 max-w-md mx-auto">Catatan: ${state.dupSkippedVisualCount} foto eksternal/Drive tetap dicek berdasarkan ID &amp; URL (pemindaian piksel dibatasi CORS browser).</p>` : ''}
-                    </div>
-                  ` : groups.map((group, gIdx) => `
-                    <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
-                      <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-slate-50 border-b border-slate-100 text-xs">
-                        <span class="font-semibold text-slate-800">Grup ${gIdx + 1}<span class="text-slate-400 font-normal ml-2">· ${group.reason === 'exact' ? 'File sama persis' : 'Gambar identik secara visual'}</span></span>
-                        <span class="font-mono text-slate-500 tabular-nums">${1 + group.duplicates.length} foto</span>
-                      </div>
-                      <div class="p-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
-                        <div class="border border-emerald-200 bg-emerald-50/40 rounded-lg overflow-hidden">
-                          <div class="aspect-[4/3] bg-slate-100 flex items-center justify-center overflow-hidden">
-                            <img src="${escapeHtml(group.keep.photo)}" alt="${escapeHtml(group.keep.title)}" referrerpolicy="no-referrer" class="max-w-full max-h-full w-auto h-auto object-contain" />
-                          </div>
-                          <div class="p-2">
-                            <p class="text-[11px] font-semibold text-emerald-700">Dipertahankan</p>
-                            <p class="text-[11px] text-slate-700 truncate mt-0.5">${escapeHtml(group.keep.title)}</p>
-                            <p class="text-[10px] text-slate-500 truncate">${escapeHtml(group.keep.category)} · ${escapeHtml(formatDateIndo(group.keep.date))}</p>
-                          </div>
-                        </div>
-                        ${group.duplicates.map((dup) => {
-                          const isSel = !state.dupExcludedIds[dup.id];
-                          return `
-                            <button type="button" data-dup-id="${escapeHtml(dup.id)}" ${state.dupIsDeleting ? 'disabled' : ''}
-                              class="dup-toggle-card text-left border rounded-lg overflow-hidden transition-colors cursor-pointer ${isSel ? 'border-rose-300 bg-rose-50/40 ring-1 ring-rose-300/60' : 'border-slate-200 bg-white opacity-70 hover:opacity-100'}">
-                              <div class="aspect-[4/3] bg-slate-100 flex items-center justify-center overflow-hidden">
-                                <img src="${escapeHtml(dup.photo)}" alt="${escapeHtml(dup.title)}" referrerpolicy="no-referrer" class="max-w-full max-h-full w-auto h-auto object-contain" />
-                              </div>
-                              <div class="p-2">
-                                <p class="text-[11px] font-semibold ${isSel ? 'text-rose-700' : 'text-slate-500'}">${isSel ? '✓ Hapus Duplikat' : 'Simpan Saja'}</p>
-                                <p class="text-[11px] text-slate-700 truncate mt-0.5">${escapeHtml(dup.title)}</p>
-                                <p class="text-[10px] text-slate-500 truncate">${escapeHtml(dup.category)} · ${escapeHtml(formatDateIndo(dup.date))}</p>
-                              </div>
-                            </button>
-                          `;
-                        }).join('')}
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-
-                <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 px-4 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 shrink-0">
-                  <p id="dup-progress-text" class="text-xs text-slate-500 text-center sm:text-left tabular-nums">
-                    ${state.dupProgress ? `Menghapus ${state.dupProgress.done} / ${state.dupProgress.total} foto...` : `${selectedToDelete.length} foto duplikat dipilih untuk dihapus`}
-                  </p>
-                  <div class="flex items-center gap-2">
-                    <button type="button" id="btn-dup-close-footer" ${state.dupIsDeleting ? 'disabled' : ''} class="flex-1 sm:flex-none h-10 px-4 text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-lg cursor-pointer">Tutup</button>
-                    ${allDupDocs.length > 0 ? `
-                      <button type="button" id="btn-dup-delete" ${state.dupIsDeleting || selectedToDelete.length === 0 ? 'disabled' : ''}
-                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-10 px-4 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 disabled:opacity-50 rounded-lg whitespace-nowrap cursor-pointer">
-                        <i data-lucide="${state.dupIsDeleting ? 'loader-2' : 'trash-2'}" class="w-4 h-4 ${state.dupIsDeleting ? 'animate-spin' : ''}"></i>
-                        <span>${state.dupIsDeleting ? 'Menghapus...' : `Hapus ${selectedToDelete.length} Duplikat`}</span>
-                      </button>
-                    ` : ''}
-                  </div>
-                </div>
               </div>
             </div>
           `;
@@ -1749,6 +1492,7 @@
                   <div class="p-6 space-y-3 text-center">
                     <p class="text-sm font-medium text-emerald-700 mb-4">Anda sedang masuk sebagai Admin.</p>
                     <button type="button" id="btn-admin-open-cats" class="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-sky-900 hover:bg-sky-800 text-white text-sm font-semibold rounded-lg cursor-pointer"><i data-lucide="tags" class="w-4 h-4"></i><span>Kelola Jenis Dokumentasi</span></button>
+                    <button type="button" id="btn-admin-clear-all" class="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-sm font-semibold rounded-lg cursor-pointer"><i data-lucide="trash-2" class="w-4 h-4"></i><span>Hapus Semua Foto${state.documents.length > 0 ? ` (${state.documents.length})` : ''}</span></button>
                     <button type="button" id="btn-admin-logout" class="w-full inline-flex items-center justify-center gap-2 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold rounded-lg cursor-pointer"><i data-lucide="log-out" class="w-4 h-4"></i><span>Logout</span></button>
                   </div>
                 ` : `
@@ -1813,6 +1557,13 @@
                   <p class="text-xs text-slate-500 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3">
                     Pastikan Web App Apps Script di-deploy dengan <strong>Execute as: Me</strong> &amp; <strong>Who has access: Anyone</strong>. Aplikasi otomatis menyinkronkan data setiap 30 detik saat online.
                   </p>
+                  <div class="flex items-center justify-between gap-3 bg-rose-50 border border-rose-200 rounded-xl p-3.5">
+                    <div class="min-w-0">
+                      <p class="text-xs font-semibold text-rose-900">Mulai dari Awal</p>
+                      <p class="text-[11px] text-rose-700 mt-0.5 leading-snug">Hapus semua foto${state.documents.length > 0 ? ` (${state.documents.length})` : ''} dari aplikasi dan Google Sheets.</p>
+                    </div>
+                    <button type="button" id="btn-sheet-clear-all" class="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Hapus Semua</span></button>
+                  </div>
                   <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-2">
                     <button type="button" id="btn-sheet-reset" class="inline-flex items-center justify-center gap-1.5 h-10 px-3 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>Reset Default</button>
                     <div class="flex items-center gap-2">
@@ -1881,8 +1632,6 @@
           state.activeDetailId = null;
         } else if (state.pdfPreviewOpen) {
           state.pdfPreviewOpen = false;
-        } else if (state.duplicateOpen) {
-          if (!state.dupIsDeleting) state.duplicateOpen = false;
         } else if (state.manageCategoriesOpen) {
           state.manageCategoriesOpen = false;
         } else if (state.sheetConfigOpen) {
@@ -2004,45 +1753,6 @@
           }
         });
 
-        // Duplicate Modal
-        document.querySelectorAll('.dup-scope-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (state.dupIsDeleting) return;
-            state.dupScope = btn.getAttribute('data-scope');
-            renderModal();
-            startDuplicateScan();
-          });
-        });
-        document.querySelectorAll('.dup-toggle-card').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (state.dupIsDeleting) return;
-            const id = btn.getAttribute('data-dup-id');
-            state.dupExcludedIds[id] = !state.dupExcludedIds[id];
-            renderModal();
-          });
-        });
-        document.getElementById('btn-dup-select-all')?.addEventListener('click', () => {
-          state.dupExcludedIds = {};
-          renderModal();
-        });
-        document.getElementById('btn-dup-clear-all')?.addEventListener('click', () => {
-          const scopedDocs = state.documents.filter((d) => hasDisplayablePhoto(d) && (state.dupScope === 'category' ? d.category === state.currentCategory : true));
-          const allDup = findDuplicateGroups(scopedDocs, state.dupVisualHashes).flatMap((g) => g.duplicates);
-          const next = {};
-          allDup.forEach((d) => { next[d.id] = true; });
-          state.dupExcludedIds = next;
-          renderModal();
-        });
-        document.getElementById('btn-dup-close-footer')?.addEventListener('click', () => {
-          if (!state.dupIsDeleting) { state.duplicateOpen = false; renderModal(); }
-        });
-        document.getElementById('btn-dup-delete')?.addEventListener('click', () => {
-          const scopedDocs = state.documents.filter((d) => hasDisplayablePhoto(d) && (state.dupScope === 'category' ? d.category === state.currentCategory : true));
-          const allDup = findDuplicateGroups(scopedDocs, state.dupVisualHashes).flatMap((g) => g.duplicates);
-          const selected = allDup.filter((d) => !state.dupExcludedIds[d.id]);
-          deleteSelectedDuplicates(selected);
-        });
-
         // Detail Modal
         const detailDoc = state.activeDetailId ? state.documents.find((d) => d.id === state.activeDetailId) : null;
         if (detailDoc) {
@@ -2125,6 +1835,7 @@
           state.manageCategoriesOpen = true;
           renderModal();
         });
+        document.getElementById('btn-admin-clear-all')?.addEventListener('click', requestClearAllDocuments);
         document.getElementById('btn-admin-logout')?.addEventListener('click', () => {
           state.isAdmin = false;
           safeStorageRemove(ADMIN_STORAGE_KEY);
@@ -2189,6 +1900,7 @@
         });
 
         // Sheet Config Modal
+        document.getElementById('btn-sheet-clear-all')?.addEventListener('click', requestClearAllDocuments);
         document.getElementById('btn-sheet-cancel')?.addEventListener('click', () => { state.sheetConfigOpen = false; renderModal(); });
         document.getElementById('btn-sheet-reset')?.addEventListener('click', async () => {
           state.scriptUrl = DEFAULT_SCRIPT_URL;
@@ -2266,14 +1978,6 @@
         renderWorkspace();
         lucide.createIcons();
       });
-      document.getElementById('btn-open-duplicate').addEventListener('click', () => {
-        state.dupExcludedIds = {};
-        state.dupProgress = null;
-        state.dupIsDeleting = false;
-        state.duplicateOpen = true;
-        renderModal();
-        startDuplicateScan();
-      });
       document.getElementById('btn-open-pdf').addEventListener('click', () => {
         if (getCountableDocuments().length === 0) {
           showToast('Tidak ada foto valid untuk dicetak atau disimpan PDF.', 'info');
@@ -2297,6 +2001,7 @@
         state.syncLabel = 'Offline · Mode Lokal';
         state.syncTone = 'local';
         renderHeader();
+        lucide.createIcons();
       });
 
       // Boot
